@@ -633,6 +633,8 @@ body.mode-d main{padding-left:max(8px,env(safe-area-inset-left,0px));padding-rig
         <select id="sVoiceMode"><option value="auto">자동 (한국어는 태블릿 음성, 영어는 Claude 목소리)</option><option value="device">모두 태블릿 음성</option><option value="claude">모두 Claude 목소리 (claude.ai에서만)</option></select></label>
       <label class="f">한국어 음성 <select id="sVoiceKo"></select></label>
       <label class="f">승부차기 해설 목소리 <select id="sVoiceCaster"></select></label>
+      <button class="btn" id="sCasterTest">🎙️ 해설 미리 듣기</button>
+      <p class="help" id="sCasterHelp" style="width:100%"></p>
       <label class="f">영어 음성 <select id="sVoiceEn"></select></label>
       <button class="btn" id="sVoiceTest" style="align-self:flex-end">🔊 들어 보기</button>
     </div>
@@ -1043,7 +1045,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.11.29 13:18';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.11.29 13:24';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -1135,6 +1137,7 @@ async function fillVoices(){
   const fill = (sel, l, cur) => { sel.innerHTML=''; const o = document.createElement('option'); o.value=''; o.textContent='자동 선택'; sel.appendChild(o);
     for(const v of vs.filter(v => v.lang.toLowerCase().startsWith(l))){ const op = document.createElement('option'); op.value=v.name; op.textContent = `${v.name} (${v.lang})`; sel.appendChild(op) } sel.value = cur || '' };
   fill($('sVoiceKo'), 'ko', SET.voiceKo); fill($('sVoiceEn'), 'en', SET.voiceEn); fill($('sVoiceCaster'), 'ko', SET.voiceCaster); { const o = $('sVoiceCaster').options[0]; if(o) o.textContent = '자동 선택 (남성 목소리 우선)' }
+  { const auto = casterVoiceName(); const n = $('sVoiceCaster').options.length - 1; $('sCasterHelp').textContent = auto ? `자동 선택 중인 목소리: ${auto}` : `이 기기의 한국어 음성 ${n}개 중 남성 목소리를 찾지 못했어요. 태블릿 설정 → 일반 → 텍스트 음성 변환(TTS)에서 한국어 '남성' 음성을 설치하거나 Google 음성 엔진으로 바꾼 뒤, 여기서 골라 주세요.` }
 }
 if('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', () => { if(!$('settings').hidden) fillVoices().catch(()=>{}) });
 $('sVoiceTest').onclick = async () => { const keep = {m:SET.voiceMode, k:SET.voiceKo, e:SET.voiceEn, r:SET.rate}; SET.voiceMode=$('sVoiceMode').value; SET.voiceKo=$('sVoiceKo').value; SET.voiceEn=$('sVoiceEn').value; SET.rate=+$('sRate').value||1;
@@ -2511,6 +2514,14 @@ const Anthem = {
   },
   stop(){ if(!this.on) return; this.on = false; clearTimeout(this.timer); const ctx = audio(); try{ if(this.master && ctx) this.master.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.6) }catch{} setTimeout(() => { for(const n of this.nodes){ try{ n.stop() }catch{} } this.nodes = [] }, 700) },
 };
+/* 진동: 앱에서는 네이티브(Haptics) 플러그인, 브라우저에서는 navigator.vibrate */
+let buzzTimers = [];
+function buzz(pattern){   // [켜짐, 꺼짐, 켜짐, ...] ms
+  const H = window.Capacitor?.Plugins?.Haptics; const pat = Array.isArray(pattern) ? pattern : [pattern];
+  if(H && H.vibrate){ let t = 0; pat.forEach((ms, i) => { if(i % 2 === 0 && ms > 0){ buzzTimers.push(setTimeout(() => { try{ H.vibrate({ duration: ms }) }catch{} }, t)) } t += ms }); return }
+  try{ navigator.vibrate && navigator.vibrate(pattern) }catch{}
+}
+function buzzStop(){ for(const t of buzzTimers) clearTimeout(t); buzzTimers = []; try{ navigator.vibrate && navigator.vibrate(0) }catch{} }
 const Tension = {   // 매치 포인트: 비장한 음악(저음 현악 반복 + 팀파니 박동) + 진동, 결과가 나올 때까지
   on:false, timer:null, vib:null, bpm:92, nodes:[],
   start(){ const ctx = audio(); if(!ctx || this.on) return; this.on = true; this.bpm = 92; try{ ctx.resume() }catch{}
@@ -2529,10 +2540,10 @@ const Tension = {   // 매치 포인트: 비장한 음악(저음 현악 반복 +
       this.bpm = Math.min(170, this.bpm + 1.5); this.timer = setTimeout(beat, 60000 / this.bpm) };
     beat();
     // 진동: 두근, 두근 (지원되는 기기에서만)
-    try{ if(navigator.vibrate){ navigator.vibrate([120, 90, 120, 500]); this.vib = setInterval(() => { if(this.on) navigator.vibrate([120, 90, 120, 500]) }, 900) } }catch{}
+    buzz([120, 90, 120, 500]); this.vib = setInterval(() => { if(this.on) buzz([120, 90, 120, 500]) }, 900);
   },
   thump(ctx, t, vol){ const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.3); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35); o.connect(g); g.connect(this.master || ctx.destination); o.start(t); o.stop(t + 0.38) },
-  stop(){ if(!this.on) return; this.on = false; clearTimeout(this.timer); clearInterval(this.vib); try{ navigator.vibrate && navigator.vibrate(0) }catch{}
+  stop(){ if(!this.on) return; this.on = false; clearTimeout(this.timer); clearInterval(this.vib); buzzStop();
     const ctx = audio(); try{ if(this.master && ctx){ this.master.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4) } setTimeout(() => { for(const n of this.nodes){ try{ n.stop() }catch{} } this.nodes = [] }, 500) }catch{} },
 };
 /* SNS 반응 (초1도 알 수 있는 말로) */
@@ -2718,7 +2729,7 @@ const Kick = {
   result(o){
     Tension.stop(); $('kMP').hidden = true;
     const res = $('kRes'); res.hidden = false; const nm = nameCall(SET.name);
-    try{ if(navigator.vibrate) navigator.vibrate(o.mine ? (o.inG && !o.saved ? [80,40,80,40,200] : [300]) : (o.saved || !o.inG ? [80,40,80,40,200] : [300])) }catch{}
+    buzz(o.mine ? (o.inG && !o.saved ? [80,40,80,40,200] : [300]) : (o.saved || !o.inG ? [80,40,80,40,200] : [300]));
     const kind = o.mine ? (!o.inG ? 'miss' : o.saved ? 'miss' : 'goal') : (!o.inG ? 'save' : o.saved ? 'save' : 'conceded');
     if(kind==='goal' || kind==='save' || Math.random() < 0.5) setTimeout(() => this.sns(kind), 1300);
     if(o.mine){
@@ -2814,6 +2825,7 @@ if(window.Capacitor) document.documentElement.classList.add('in-app');   // 앱 
   if(window.Capacitor && src && src !== 'remote'){ const b = document.createElement('div'); b.className = 'banner'; b.innerHTML = `⚠️ 지금 화면은 <b>최신 버전이 아니에요</b> (${srcText}). 인터넷을 켜고 ⚙️ 설정 → 🔄 지금 업데이트 확인을 눌러 주세요.`; $('main').prepend(b) }
   const hs = document.querySelector('.homesub'); if(hs && built) hs.textContent = `오늘은 뭐 할까? · 버전 ${built}`;
   $('sUpdate').onclick = () => { toast('최신 버전을 확인하는 중…', 2000); setTimeout(() => location.reload(), 300) };
+  $('sCasterTest').onclick = async () => { const v = $('sVoiceCaster').value || casterVoiceName(); $('sCasterTest').disabled = true; try{ await speakSeq([{ text:`${(SET.name||'세준').trim()} 선수, 공 앞에 섭니다. 자, 집중하는 순간입니다.`, lang:'ko-KR', rate:1.0, voice:v, pitch:0.86 }]) } finally{ $('sCasterTest').disabled = false } };
   $('sSetCoins').onclick = () => {   // 부모용: 비밀번호 뒤 코인 개수 직접 맞추기
     const pw = prompt('비밀번호를 입력하세요'); if(pw === null) return; if(pw.trim() !== '1111'){ toast('비밀번호가 달라요.', 2500); return }
     const v = prompt(`코인을 몇 개로 맞출까요? (지금 ${Play.data.coins}개)`, String(Play.data.coins)); if(v === null) return;
