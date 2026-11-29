@@ -112,8 +112,12 @@ main::-webkit-scrollbar{width:8px}main::-webkit-scrollbar-thumb{background:var(-
 #gk,#kicker,#kBall{pointer-events:none}
 .kick .tgt circle{pointer-events:all}
 .kick .tgt{filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
-#kickerLeg{transform-box:fill-box;transform-origin:50% 0;transition:transform .15s}
-.kick.swing #kickerLeg{transform:rotate(-70deg)}
+#kicker{transform:translate(432px,520px);transition:transform .18s ease-out}
+#kicker .kleg{transform-box:fill-box;transform-origin:50% 0}
+.kick.swing #kicker{transform:translate(452px,519px)}
+.kick.swing #kicker .kleg{animation:kickleg .5s ease-out}
+@keyframes kickleg{0%{transform:rotate(0)}30%{transform:rotate(38deg)}60%{transform:rotate(-80deg)}80%{transform:rotate(-55deg)}100%{transform:rotate(0)}}
+.kick.swing #kicker .arms{transform:rotate(-6deg)}
 .kick .kend{background:#fff;border-radius:18px;padding:22px 26px;text-align:center;max-width:560px}
 .kick .kend h3{margin:0 0 8px;font-family:var(--display);font-size:34px;color:#d6457a}
 .kcustom{background:#fff;color:#1b2238;border-radius:18px;padding:18px 20px;max-width:760px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
@@ -1031,7 +1035,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.11.29 13:07';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.11.29 13:09';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -2647,7 +2651,7 @@ const Kick = {
     const spin = type==='inside' ? side*1800 : type==='outfront' ? -side*1800 : type==='panenka' ? -360 : 0;
     const spinning = type==='inside' || type==='outfront';
     $('ballStatic').setAttribute('opacity', spinning ? 0 : 1); $('ballSpin').setAttribute('opacity', spinning ? 1 : 0);
-    $('kick').classList.add('swing'); setTimeout(() => $('kick').classList.remove('swing'), 260);
+    $('kick').classList.add('swing'); setTimeout(() => $('kick').classList.remove('swing'), 520);
     const step = now => { let t = Math.min(1, (now - t0)/dur); const e = type==='cannon' ? Math.pow(t, 0.9) : 1 - Math.pow(1-t, 1.6);
       // 무회전: 빠르게 솟구쳤다가(앞쪽 60%) 마지막에 뚝 떨어져요 — 높이 곡선의 꼭대기를 앞으로 당기고 내려오는 쪽을 가파르게
       const lift = type==='cannon' ? arcH*Math.sin(Math.PI*Math.pow(t, 0.62)) : arcH*Math.sin(Math.PI*e);
