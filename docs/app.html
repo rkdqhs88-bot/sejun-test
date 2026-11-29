@@ -1031,7 +1031,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.11.29 13:04';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.11.29 13:06';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -2542,8 +2542,8 @@ const Kick = {
   turn:0, me:0, ai:0, type:'inside', target:null, busy:false, hold:null, power:0, plan:null, keeping:false, pairs:5,
   GOAL:{x:100, y:60, w:800, h:290}, COLS:[145,500,855], ROWS:[96,212,326],   // 아주 큰 골대, 조준점은 기둥·크로스바 바로 안쪽 + 골키퍼 가슴·발밑
   TYPES:{
-    inside:  { name:'인사이드킥', tip:'안으로 감겨 들어가는 회전 슛. 정확해요. 세기는 초록 구간이 딱 좋아요!', dev:0.05, dur:850, arc:40 },
-    cannon:  { name:'무회전 캐논슛', tip:'회전 없이 아주 빠르고 세게! 솟았다가 뚝 떨어져요. 아주 가끔(5%) 벗어나요. 빨간 구간이면 골대 밖으로!', dev:0.07, dur:420, arc:20 },
+    inside:  { name:'인사이드킥', tip:'안으로 감겨 들어가는 회전 슛. 초록 구간에서 떼면 노린 곳으로 정확히!', dev:0.05, dur:850, arc:40 },
+    cannon:  { name:'무회전 캐논슛', tip:'회전 없이 아주 빠르고 세게! 솟았다가 뚝 떨어져요. 초록 구간이면 노린 곳으로, 빨강이면 반은 엉뚱한 곳으로!', dev:0.07, dur:420, arc:20 },
     panenka: { name:'파넨카킥', tip:'살살 띄워서 가운데로. 골키퍼가 먼저 옆으로 몸을 날리면 골! 가만히 있으면 잡혀요.', dev:0.04, dur:1400, arc:230 },
     outfront:{ name:'아웃프런트킥', tip:'바깥쪽으로 역회전하며 휘어요. 노린 곳보다 조금 더 바깥으로 갈 수 있어요.', dev:0.09, dur:900, arc:60 },
   },
@@ -2661,12 +2661,15 @@ const Kick = {
   shoot(power){   // 세준이가 차요
     this.busy = true; $('kShoot').disabled = true;
     const T = this.TYPES[this.type], g = this.GOAL, tc = this.target.c, tr = this.target.r, plan = this.plan;
-    let dev = T.dev; if(this.type==='cannon') dev = 0.04 + 0.03*power; if(power < 0.3) dev += 0.05;   // 캐논슛: 흔들리지만 골대 안엔 거의 들어가요
-    let lx = this.COLS[tc] + (Math.random()-.5)*2*dev*g.w, ly = this.ROWS[tr] + (Math.random()-.5)*2*dev*g.h;
-    if(this.type==='outfront'){ const dir = tc===0 ? -1 : tc===2 ? 1 : (Math.random()<.5?-1:1); lx += dir*(18 + 40*power) }
-    if(this.type==='panenka'){ lx = 500 + (Math.random()-.5)*80; ly = 130 + (Math.random()-.5)*70; if(power > 0.75) ly = g.y - 40 - Math.random()*40 }
-    if(this.type==='cannon' && Math.random() < 0.05){ if(Math.random()<.5) ly = g.y - 30 - Math.random()*50; else lx = tc===0 ? g.x - 30 - Math.random()*40 : g.x + g.w + 30 + Math.random()*40 }   // 캐논슛은 5%만 골대 밖으로
-    if(power > 0.86 && this.type !== 'panenka'){ if(Math.random() < (power-0.86)/0.14 * 0.9){ if(Math.random()<.5) ly = g.y - 30 - Math.random()*60; else lx = tc===0 ? g.x - 30 - Math.random()*40 : tc===2 ? g.x + g.w + 30 + Math.random()*40 : lx } }
+    // 게이지 규칙: 초록(30~82%) → 노린 곳으로 100% · 빨강(82%↑) → 50%는 노린 곳, 50%는 골대 밖이나 다른 자리 · 파랑(30%↓) → 노린 곳이지만 약한 슛
+    const band = power < 0.3 ? 'weak' : power <= 0.82 ? 'good' : 'hot';
+    const aim = (c, r, dev) => [this.COLS[c] + (Math.random()-.5)*2*dev*g.w, this.ROWS[r] + (Math.random()-.5)*2*dev*g.h];
+    let [lx, ly] = aim(tc, tr, band==='weak' ? 0.05 : 0.02);
+    if(band==='hot' && Math.random() < 0.5){
+      if(Math.random() < 0.5){ if(Math.random() < 0.5) ly = g.y - 30 - Math.random()*60; else lx = tc===2 ? g.x + g.w + 30 + Math.random()*50 : tc===0 ? g.x - 30 - Math.random()*50 : (Math.random()<.5 ? g.x - 40 : g.x + g.w + 40) }   // 골대 밖
+      else { let c2 = tc, r2 = tr; while(c2===tc && r2===tr){ c2 = Math.floor(Math.random()*3); r2 = Math.floor(Math.random()*3) } [lx, ly] = aim(c2, r2, 0.03) }   // 골대 안 엉뚱한 곳
+    }
+    if(this.type==='panenka'){ lx = 500 + (Math.random()-.5)*60; ly = 130 + (Math.random()-.5)*60; if(band==='hot' && Math.random() < 0.5) ly = g.y - 40 - Math.random()*40 }
     const inG = this.inGoal(lx, ly), z = this.zoneOf(lx, ly), weak = power < 0.3;
     // AI 골키퍼는 미리 정한 대로 움직여요 (파넨카는 가끔 가만히 서서 잡아요)
     let gc = plan.c, gr = plan.r; if(this.type==='panenka' && plan.stayOnPanenka){ gc = 1; gr = 1 }
