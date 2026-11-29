@@ -120,7 +120,12 @@ main::-webkit-scrollbar{width:8px}main::-webkit-scrollbar-thumb{background:var(-
 .kcustom .sw{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer}
 .kcustom .sw[aria-pressed="true"]{box-shadow:0 0 0 3px #2b4f9e}
 .kcustom .prev{display:flex;justify-content:center;gap:30px;align-items:flex-end}
-.kcustom .opt.boot,.kcustom .opt.hair{flex-direction:column;gap:2px;padding:6px 8px;font-size:12px;min-width:92px}
+.kcustom .opt.boot,.kcustom .opt.hair,.kcustom .opt.kit{flex-direction:column;gap:4px;padding:8px 10px;font-size:12px;min-width:96px}
+.kcustom .opt.boot{min-width:118px;background:linear-gradient(180deg,#fff,#eef1f7)}
+.kcustom .opt.boot .bi{display:block;border-radius:10px;padding:4px 6px 0;background:radial-gradient(ellipse at 50% 70%,rgba(0,0,0,.06),transparent 70%)}
+.kcustom .opt.boot .bn{font-weight:700;color:#1b2238}
+.kcustom .opt.boot[aria-pressed="true"]{background:linear-gradient(180deg,#eef3ff,#dfe8ff);box-shadow:0 4px 14px rgba(43,79,158,.25)}
+.kcustom .opt.kit svg{display:block}
 .kcustom .opt.hair svg{display:block}
 #kHairOpts{display:flex;flex-wrap:wrap;gap:8px}
 #kBootOpts{display:flex;flex-wrap:wrap;gap:8px}
@@ -1021,7 +1026,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.11.29 12:40';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.11.29 12:49';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -2349,19 +2354,20 @@ function closeCelebrate(){ $('celebrate').hidden = true; if(confettiStop){ confe
 
 /* ================= 보너스 게임: 세준이의 승부차기 대결 (만점일 때 1판) ================= */
 const KITS = {
-  kor:{ name:'대한민국', shirt:'#d32f2f', trim:'#1a237e', pat:'trim', shorts:'#212121', socks:'#d32f2f', gk:{ shirt:'#aeea00', trim:'#212121', shorts:'#212121', socks:'#aeea00' } },
-  arg:{ name:'아르헨티나', shirt:'#ffffff', trim:'#75c8f0', pat:'stripes', shorts:'#212121', socks:'#ffffff', gk:{ shirt:'#ffd600', trim:'#212121', shorts:'#212121', socks:'#ffd600' } },
-  tot:{ name:'토트넘', shirt:'#ffffff', trim:'#132257', pat:'trim', shorts:'#132257', socks:'#ffffff', gk:{ shirt:'#7b1fa2', trim:'#212121', shorts:'#212121', socks:'#7b1fa2' } },
-  lag:{ name:'LA 갤럭시', shirt:'#ffffff', trim:'#00245d', pat:'galaxy', sash:'#ffd200', shorts:'#ffffff', socks:'#00245d', gk:{ shirt:'#2e7d32', trim:'#ffd200', shorts:'#212121', socks:'#2e7d32' } },
+  kor:{ name:'대한민국', shirt:'#ef4b3f', trim:'#141414', mint:'#4dd0c4', pat:'kor', shorts:'#141414', socks:'#ef4b3f', gk:{ shirt:'#aeea00', trim:'#212121', shorts:'#212121', socks:'#aeea00' } },
+  arg:{ name:'아르헨티나', shirt:'#ffffff', trim:'#8ecae6', pat:'arg', frontNum:true, shorts:'#141414', socks:'#ffffff', gk:{ shirt:'#ffd600', trim:'#212121', shorts:'#212121', socks:'#ffd600' } },
+  tot:{ name:'토트넘', shirt:'#ffffff', trim:'#132257', pat:'tot', sponsor:'AIA', sponsorC:'#d32f2f', shorts:'#132257', socks:'#ffffff', gk:{ shirt:'#7b1fa2', trim:'#212121', shorts:'#212121', socks:'#7b1fa2' } },
+  lag:{ name:'LA FC', shirt:'#141414', trim:'#c39a4b', pat:'lafc', sponsor:'BMO', sponsorC:'#c39a4b', shorts:'#141414', socks:'#141414', gk:{ shirt:'#c39a4b', trim:'#141414', shorts:'#141414', socks:'#c39a4b' } },
   ai:{ name:'AI', shirt:'#ff7043', trim:'#bf360c', pat:'trim', shorts:'#424242', socks:'#ff7043', gk:{ shirt:'#78909c', trim:'#263238', shorts:'#263238', socks:'#78909c' } },
 };
 /* 가슴 엠블럼 (단순화해서 그린 마크) */
 const CRESTS = {
-  kor: `<g transform="translate(-9,-19) scale(.9)"><path d="M-6,-7 L6,-7 L7,3 Q0,9 -7,3 Z" fill="#fff" stroke="#1a237e" stroke-width=".8"/><circle cx="0" cy="-1" r="3.2" fill="#c62828"/><path d="M-3.2,-1 A3.2,3.2 0 0 0 3.2,-1 A1.6,1.6 0 0 0 0,-1 A1.6,1.6 0 0 1 -3.2,-1 Z" fill="#1565c0"/><path d="M-4,4.5 h8" stroke="#1a237e" stroke-width=".9"/></g>`,
-  arg: `<g transform="translate(-9,-19) scale(.9)"><path d="M-6,-7 L6,-7 L7,3 Q0,9 -7,3 Z" fill="#75c8f0" stroke="#1565c0" stroke-width=".8"/><path d="M-3,-7 L-3,6 M3,-7 L3,6" stroke="#fff" stroke-width="2.4"/><circle cx="0" cy="-8" r="2.2" fill="#ffd600" stroke="#f9a825" stroke-width=".5"/><path d="M-2.5,2 h5" stroke="#1565c0" stroke-width=".8"/></g>`,
-  tot: `<g transform="translate(-9,-19) scale(.9)"><circle cx="0" cy="0" r="6.5" fill="#fff" stroke="#132257" stroke-width=".9"/><circle cx="0" cy="2.5" r="2.2" fill="none" stroke="#132257" stroke-width=".8"/><path d="M-1.5,1 C-2,-3 0,-5 1,-6 C2,-4 1.5,-3 2.5,-2 C3.5,-1.5 3,0 2,0.5 C1,0 0,0.5 -1.5,1 Z" fill="#132257"/><path d="M0.5,-6 l1.2,-1.6 M1.5,-5.5 l1.6,-.8" stroke="#c62828" stroke-width=".8" stroke-linecap="round"/></g>`,
-  lag: `<g transform="translate(-9,-19) scale(.9)"><path d="M-6,-7 L6,-7 L7,3 Q0,9 -7,3 Z" fill="#00245d" stroke="#ffd200" stroke-width=".9"/><path d="M-5,2 C-2,-4 2,-4 5,-1" stroke="#ffd200" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M0,-4 l1,2.2 l2.3,.2 l-1.8,1.5 l.6,2.3 l-2.1,-1.3 l-2.1,1.3 l.6,-2.3 l-1.8,-1.5 l2.3,-.2 Z" fill="#fff"/></g>`,
+  kor: `<g><path d="M-8,-9 H8 L9,4 Q0,11 -9,4 Z" fill="#fff" stroke="#1a237e" stroke-width=".9"/><path d="M-8,-9 H8 L8.6,-5 H-8.6 Z" fill="#c62828"/><path d="M-5,2 C-7,-3 -3,-7 0,-6 C3,-7 7,-3 5,2 C4,5 -4,5 -5,2 Z" fill="#ff8f00"/><path d="M-5,-3 l-2,-3 l3,1 Z M5,-3 l2,-3 l-3,1 Z" fill="#ff8f00"/><circle cx="-2" cy="-1.5" r=".9" fill="#1b2238"/><circle cx="2" cy="-1.5" r=".9" fill="#1b2238"/><path d="M-4,-4.5 l1.5,2 M4,-4.5 l-1.5,2 M-3.5,2.5 l1,1.5 M3.5,2.5 l-1,1.5" stroke="#1b2238" stroke-width=".7" stroke-linecap="round"/><path d="M-1,1.5 q1,1 2,0" stroke="#1b2238" stroke-width=".6" fill="none"/><text x="0" y="8.8" text-anchor="middle" font-size="3.4" font-weight="800" fill="#1a237e" font-family="sans-serif">KOREA</text></g>`,
+  arg: `<g><path d="M-9,-1 C-11,4 -8,8 -5,9 M9,-1 C11,4 8,8 5,9" stroke="#2e7d32" stroke-width="1.8" fill="none" stroke-linecap="round"/><g fill="#66bb6a"><ellipse cx="-9.5" cy="2" rx="1.3" ry="2.3"/><ellipse cx="-8" cy="5.5" rx="1.3" ry="2.3" transform="rotate(-30 -8 5.5)"/><ellipse cx="9.5" cy="2" rx="1.3" ry="2.3"/><ellipse cx="8" cy="5.5" rx="1.3" ry="2.3" transform="rotate(30 8 5.5)"/></g><path d="M-7,-7 H7 L8,3 Q0,10 -8,3 Z" fill="#fff" stroke="#1565c0" stroke-width=".9"/><g clip-path="url(#kshirt)"></g><path d="M-6.5,-7 V5 M-2.2,-7 V8 M2.2,-7 V8 M6.5,-7 V5" stroke="#75c8f0" stroke-width="2.2"/><circle cx="0" cy="-8.5" r="2.4" fill="#ffd600" stroke="#f9a825" stroke-width=".5"/><g stroke="#ffd600" stroke-width=".7" stroke-linecap="round"><path d="M0,-12 v1.2 M0,-5 v-1.2 M-3.4,-8.5 h1.2 M3.4,-8.5 h-1.2 M-2.4,-10.9 l.8,.8 M2.4,-10.9 l-.8,.8 M-2.4,-6.1 l.8,-.8 M2.4,-6.1 l-.8,-.8"/></g><text x="0" y="0.4" text-anchor="middle" font-size="3.6" font-weight="800" fill="#1565c0" font-family="sans-serif">AFA</text></g>`,
+  tot: `<g><circle cx="0" cy="0" r="8.5" fill="#fff" stroke="#132257" stroke-width="1"/><circle cx="0" cy="4.2" r="3" fill="#fff" stroke="#132257" stroke-width=".8"/><path d="M-1.2,3 L0.6,1.6 L2.2,3.2 L0.8,5 L-1.4,4.6 Z" fill="#132257"/><path d="M-1.5,1.5 C-3,-1 -2,-4.5 0,-5.5 C1,-6.3 2,-5.6 2.2,-4.5 C2.6,-3.3 2,-2.2 2.8,-1.2 C3.8,0 3.2,1.6 1.8,2 C0.6,2.3 -0.8,2.2 -1.5,1.5 Z" fill="#132257"/><path d="M-1.5,1.5 C-4,2.5 -6,1 -6.5,-1 C-4.5,-0.5 -3,-0.8 -2.2,-1.8 C-3.5,-3 -3.5,-4.5 -2.5,-5.5 C-2,-4 -1,-3.5 -0.5,-3.2" fill="#132257"/><path d="M0.2,-5.6 l.9,-1.4 l.5,1.2 l1,-.9 l-.1,1.3" fill="#c62828" stroke="#c62828" stroke-width=".4"/><path d="M2.6,-4.2 l1.3,-.1 l-.8,.8" fill="#f9a825"/><circle cx="1.2" cy="-4.4" r=".4" fill="#fff"/><text x="0" y="8" text-anchor="middle" font-size="2.6" font-weight="800" fill="#132257" font-family="sans-serif">THFC</text></g>`,
+  lag: `<g><path d="M-9,-10 H9 L9.5,4 Q0,12 -9.5,4 Z" fill="#141414" stroke="#c39a4b" stroke-width="1.1"/><path d="M-7,-7 H7" stroke="#c39a4b" stroke-width=".8"/><path d="M-6,-2 C-3,-6 3,-6 6,-2 L4,-1 C2,-3.5 -2,-3.5 -4,-1 Z" fill="#c39a4b"/><path d="M-7,0 C-4,-1 -1,0 0,2 C1,0 4,-1 7,0 L7,1.5 C4,1 1,1.5 0,3.5 C-1,1.5 -4,1 -7,1.5 Z" fill="#c39a4b"/><text x="0" y="8.4" text-anchor="middle" font-size="4.2" font-weight="900" fill="#c39a4b" font-family="Arial, sans-serif">LAFC</text></g>`,
 };
+function crestSVG(kit, size=40){ return CRESTS[kit] ? `<svg viewBox="-12 -13 24 24" width="${size}" height="${size}">${CRESTS[kit]}</svg>` : '' }
 /* 축구화 (브랜드 느낌으로 그린 디자인) */
 const BOOTS = [
   { id:'merc', name:'나이키 머큐리얼', base:'#ff6d00', acc:'#111', mark:'swoosh' },
@@ -2382,41 +2388,60 @@ function bootMark(b, x, y, w){   // 작은 마크 (옆모습 기준)
   if(b.mark==='wave') return `<path d="M${x+14*k},${y+10*k} C${x+22*k},${y+2*k} ${x+30*k},${y+14*k} ${x+42*k},${y+4*k}" stroke="${a}" stroke-width="${2.2*k}" fill="none" stroke-linecap="round"/>`;
   return `<path d="M${x+20*k},${y+13*k} v${-10*k} l${10*k},${10*k} v${-10*k}" stroke="${a}" stroke-width="${2.4*k}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
-function bootIcon(b){   // 고르기 화면용 옆모습
-  return `<svg viewBox="0 0 60 30" width="66" height="33"><path d="M4,22 C2,14 10,6 22,6 L34,6 C40,6 44,10 50,14 L56,16 C59,17 59,22 56,23 L8,25 C5,25 4,24 4,22 Z" fill="${b.base}" stroke="rgba(0,0,0,.25)" stroke-width="1"/><path d="M8,25 L56,23" stroke="${b.acc}" stroke-width="2.5"/><path d="M22,6 L34,6" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>${bootMark(b, 0, 0, 60)}</svg>`;
+function bootIcon(b, w=96){   // 고르기 화면용 옆모습 (뒤꿈치·발등·스터드)
+  const dark = 'rgba(0,0,0,.28)', lite = 'rgba(255,255,255,.35)';
+  return `<svg viewBox="0 0 60 32" width="${w}" height="${Math.round(w*32/60)}">
+    <ellipse cx="30" cy="29" rx="26" ry="2.2" fill="rgba(0,0,0,.18)"/>
+    <path d="M5,20 C3,12 9,5 20,4 C24,3.6 27,6 30,8 C36,11 44,12 51,14 C56,15.5 58,19 57,22 C56,24 54,24.5 50,24.5 L9,25.5 C6,25.6 5,23 5,20 Z" fill="${b.base}" stroke="${dark}" stroke-width="1"/>
+    <path d="M9,25.5 L50,24.5 C54,24.5 56,24 57,22 L57,25 C57,27 55,27.5 52,27.5 L9,28 C6,28 5,27 5,25 Z" fill="${b.acc}" stroke="${dark}" stroke-width=".8"/>
+    <g fill="#263238"><circle cx="12" cy="28.5" r="1.3"/><circle cx="20" cy="28.8" r="1.3"/><circle cx="30" cy="28.6" r="1.3"/><circle cx="42" cy="28.2" r="1.3"/><circle cx="51" cy="27.8" r="1.3"/></g>
+    <path d="M20,4 C23,9 26,11 30,12" stroke="${dark}" stroke-width=".9" fill="none"/>
+    <path d="M22,7 l5,1.2 M23.5,9.5 l5,1.2 M25,12 l4.5,1" stroke="${b.acc==='#fff' || b.acc==='#ffffff' ? '#ddd' : '#fff'}" stroke-width="1.1" stroke-linecap="round" opacity=".9"/>
+    <path d="M8,10 C10,7 14,5.5 18,5" stroke="${lite}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    ${bootMark(b, 2, 4, 60)}
+  </svg>`;
 }
 const HAIRS = { dandy:'댄디컷', twoblock:'투블럭', pomade:'포마드', curtain:'가르마', curls:'곱슬', spiky:'삐죽' };
 const HAIR_COLORS = ['#2b1b12','#4e342e','#8d5524','#d4a017','#1e88e5','#e53935'];
 /* 선수 그리기 (정면). o: {kit, hair, boots, role:'kicker'|'gk', name, num, ai} */
 function playerSVG(o){
   const K = KITS[o.kit] || KITS.kor, gk = o.role==='gk', C = gk ? K.gk : K, skin = '#ffd9b3', line = 'rgba(0,0,0,.15)', hairC = o.hairColor || '#4e342e';
-  const shirt = `<path d="M-17,-24 C-17,-34 17,-34 17,-24 L19,10 L-19,10 Z" fill="${C.shirt}" stroke="${line}"/>`;
+  const neck = `<rect x="-4" y="-33" width="8" height="9" rx="2" fill="${skin}"/>`;
+  const shirt = `<path d="M-13,-22 C-13,-27 -8,-29 -5.5,-27 C-3,-24.5 3,-24.5 5.5,-27 C8,-29 13,-27 13,-22 L14.5,10 L-14.5,10 Z" fill="${C.shirt}" stroke="${line}"/><path d="M-5.5,-27 C-3,-24.5 3,-24.5 5.5,-27" stroke="${C.trim}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
   const pat = C.pat==='stripes' ? `<g clip-path="url(#kshirt)"><rect x="-17" y="-34" width="6" height="46" fill="${C.trim}"/><rect x="-5" y="-34" width="6" height="46" fill="${C.trim}"/><rect x="7" y="-34" width="6" height="46" fill="${C.trim}"/></g>`
-    : C.pat==='galaxy' ? `<g clip-path="url(#kshirt)"><path d="M18,-34 L-20,16 L-12,22 L26,-28 Z" fill="${C.trim}"/><path d="M22,-30 L-16,20" stroke="${C.sash}" stroke-width="2"/><path d="M-17,-24 C-17,-34 17,-34 17,-24" stroke="${C.trim}" stroke-width="3" fill="none"/></g>`
-    : `<path d="M-17,-24 C-17,-34 17,-34 17,-24" stroke="${C.trim}" stroke-width="3" fill="none"/><path d="M-19,10 h38" stroke="${C.trim}" stroke-width="3"/>`;
-  const sleeves = gk ? `<path d="M-16,-20 C-32,-8 -36,4 -34,12 M16,-20 C32,-8 36,4 34,12" stroke="${C.shirt}" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="-35" cy="16" r="8" fill="${C.trim==='#212121' ? '#66bb6a' : C.trim}" stroke="#fff" stroke-width="1.5"/><circle cx="35" cy="16" r="8" fill="${C.trim==='#212121' ? '#66bb6a' : C.trim}" stroke="#fff" stroke-width="1.5"/>`
-    : `<path d="M-16,-20 C-28,-10 -30,0 -26,8 M16,-20 C28,-10 30,0 26,8" stroke="${C.shirt}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-16,-20 C-22,-16 -25,-12 -26,-8 M16,-20 C22,-16 25,-12 26,-8" stroke="${C.trim}" stroke-width="3" fill="none"/><circle cx="-27" cy="10" r="4.5" fill="${skin}"/><circle cx="27" cy="10" r="4.5" fill="${skin}"/>`;
-  const num = o.num ? `<text x="0" y="-4" text-anchor="middle" font-size="15" font-weight="800" fill="${C.shirt==='#ffffff' ? C.trim : '#fff'}">${o.num}</text>` : '';
-  const crest = (!gk && CRESTS[o.kit]) ? CRESTS[o.kit] : (gk && CRESTS[o.kit] ? `<g transform="translate(0,2)">${CRESTS[o.kit]}</g>` : '');
+    : C.pat==='kor' ? `<g clip-path="url(#kshirt)" fill="rgba(255,255,255,.18)"><path d="M-18,-20 l8,-6 l4,8 l-9,4 Z M-6,-30 l9,2 l-3,9 l-8,-3 Z M4,-14 l10,-7 l5,7 l-9,7 Z M-14,-2 l7,-5 l6,7 l-8,6 Z M2,2 l9,-3 l3,8 l-10,3 Z M-18,8 l6,-4 l5,6 l-7,4 Z M10,-30 l7,1 l-1,7 l-7,-2 Z"/></g><path d="M-6,-27.5 C-3.5,-24.5 3.5,-24.5 6,-27.5" stroke="${C.trim}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M-5,-27 C-3,-25 3,-25 5,-27" stroke="${C.mint}" stroke-width=".8" fill="none"/><path d="M-22,3 C-21,4 -19,4 -18,3 M22,3 C21,4 19,4 18,3" stroke="${C.trim}" stroke-width="3.5" fill="none"/><path d="M-21.5,4 C-20.5,4.5 -19,4.5 -18.5,4 M21.5,4 C20.5,4.5 19,4.5 18.5,4" stroke="${C.mint}" stroke-width=".9" fill="none"/><path d="M-8.5,-16.5 C-6.5,-15.5 -4.5,-16.5 -2.5,-18.5 C-4.5,-17 -6.5,-17 -8,-18 Z" fill="${C.mint}"/>`
+    : C.pat==='arg' ? `<g clip-path="url(#kshirt)"><rect x="-17" y="-34" width="6.5" height="46" fill="${C.trim}"/><rect x="-3.2" y="-34" width="6.5" height="46" fill="${C.trim}"/><rect x="10.5" y="-34" width="6.5" height="46" fill="${C.trim}"/><g fill="rgba(255,255,255,.55)"><ellipse cx="-14" cy="-22" rx="2.5" ry="1.6"/><ellipse cx="-12.5" cy="-6" rx="2" ry="2.6"/><ellipse cx="-15" cy="6" rx="2.4" ry="1.5"/><ellipse cx="0" cy="-28" rx="2.6" ry="1.8"/><ellipse cx="1" cy="-12" rx="2" ry="2.8"/><ellipse cx="-1" cy="4" rx="2.6" ry="1.6"/><ellipse cx="14" cy="-24" rx="2.2" ry="1.8"/><ellipse cx="12.5" cy="-8" rx="2" ry="2.6"/><ellipse cx="14.5" cy="6" rx="2.4" ry="1.6"/></g><g fill="rgba(142,202,230,.6)"><ellipse cx="-7" cy="-20" rx="2" ry="1.4"/><ellipse cx="-6.5" cy="2" rx="2.2" ry="1.4"/><ellipse cx="7" cy="-26" rx="2" ry="1.3"/><ellipse cx="7.5" cy="-4" rx="2.2" ry="1.6"/></g></g><path d="M-5.5,-27 C-3,-24.5 3,-24.5 5.5,-27" stroke="#fff" stroke-width="1.6" fill="none"/><g fill="#ffd600"><path d="M4,-26.5 l.6,1.2 1.3,.2 -1,.9 .3,1.3 -1.2,-.6 -1.2,.6 .3,-1.3 -1,-.9 1.3,-.2 Z"/><path d="M7.5,-26.5 l.6,1.2 1.3,.2 -1,.9 .3,1.3 -1.2,-.6 -1.2,.6 .3,-1.3 -1,-.9 1.3,-.2 Z"/></g>`
+    : C.pat==='tot' ? `<path d="M-6,-27.5 C-3.5,-24.5 3.5,-24.5 6,-27.5" stroke="${C.trim}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M-8.5,-16.5 C-6.5,-15.5 -4.5,-16.5 -2.5,-18.5 C-4.5,-17 -6.5,-17 -8,-18 Z" fill="${C.trim}"/>`
+    : C.pat==='lafc' ? `<g clip-path="url(#kshirt)" stroke="${C.trim}" stroke-width=".7" fill="none" opacity=".75">${[-28,-20,-12,-4,4,12,20].map(y => `<path d="M-20,${y} l6,5 l6,-5 l6,5 l6,-5 l6,5 l6,-5"/>`).join('')}${[-14,-7,0,7,14].map(x => `<path d="M${x},-34 V12" opacity=".5"/>`).join('')}</g><path d="M-6,-27.5 C-3.5,-24.5 3.5,-24.5 6,-27.5" stroke="${C.trim}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M-14.5,9 h29" stroke="${C.trim}" stroke-width="2"/>`
+    : `<path d="M-14.5,9 h29" stroke="${C.trim}" stroke-width="2.4"/>`;
+  const gloveC = C.trim==='#212121' ? '#66bb6a' : C.trim;
+  const sleeves = gk
+    ? `<path d="M-12.5,-22.5 C-18,-21 -25,-11 -26.5,4 L-19.5,6 C-18.5,-6 -15.5,-15 -12.5,-20 Z" fill="${C.shirt}" stroke="${line}"/><path d="M12.5,-22.5 C18,-21 25,-11 26.5,4 L19.5,6 C18.5,-6 15.5,-15 12.5,-20 Z" fill="${C.shirt}" stroke="${line}"/><circle cx="-23.5" cy="10" r="6" fill="${gloveC}" stroke="#fff" stroke-width="1.3"/><circle cx="23.5" cy="10" r="6" fill="${gloveC}" stroke="#fff" stroke-width="1.3"/>`
+    : `<path d="M-12.5,-22.5 C-17,-21.5 -21.5,-16.5 -22.5,-7 L-15.5,-5.5 C-15,-11 -14,-16.5 -12.5,-20 Z" fill="${C.shirt}" stroke="${line}"/><path d="M12.5,-22.5 C17,-21.5 21.5,-16.5 22.5,-7 L15.5,-5.5 C15,-11 14,-16.5 12.5,-20 Z" fill="${C.shirt}" stroke="${line}"/><path d="M-22.5,-7 L-15.5,-5.5 M22.5,-7 L15.5,-5.5" stroke="${C.trim}" stroke-width="2" stroke-linecap="round"/><path d="M-19,-6 L-20.5,6 M19,-6 L20.5,6" stroke="${skin}" stroke-width="5" stroke-linecap="round"/><circle cx="-21" cy="9" r="3.6" fill="${skin}"/><circle cx="21" cy="9" r="3.6" fill="${skin}"/>`;
+  const num = (!gk && C.sponsor) ? `<text x="0" y="0" text-anchor="middle" font-size="7" font-weight="800" fill="${C.sponsorC}" font-family="Arial, sans-serif" letter-spacing=".4">${C.sponsor}</text>`
+    : (!gk && C.frontNum && o.num) ? `<text x="-1.5" y="3" text-anchor="middle" font-size="11" font-weight="800" fill="#141414" font-family="Arial, sans-serif">${o.num}</text>` : '';   // 등번호는 등에만(아르헨티나는 실제처럼 앞에도)
+  const cx = o.kit==='arg' ? 5.5 : (C.sponsor || o.kit==='kor') ? 5.5 : -5.5;
+  const crest = CRESTS[o.kit] ? `<g transform="translate(${cx},${gk ? -16 : -18}) scale(.5)">${CRESTS[o.kit]}</g>` : '';   // 왼가슴(보는 쪽 오른쪽)
   const bt = (typeof o.boots === 'object' && o.boots) ? o.boots : (BOOTS.find(b => b.id === o.boots) || BOOTS[0]);
-  const boot = (cx) => `<g transform="translate(${cx},43)"><path d="M-10,0 C-10,-5 -5,-7 0,-7 L5,-7 C8,-7 10,-4 11,-1 L11,2 C11,4 9,4 7,4 L-8,4 C-10,4 -10,2 -10,0 Z" fill="${bt.base}" stroke="rgba(0,0,0,.3)" stroke-width=".8"/><path d="M-8,4 L8,4" stroke="${bt.acc}" stroke-width="1.6"/>${bootMark(bt, -8, -6, 18)}</g>`;
-  const shorts = `<path d="M-19,10 h38 l-2,14 h-34 z" fill="${C.shorts}" stroke="${line}"/>`;
-  const legs = `<path d="M-9,24 V36" stroke="${skin}" stroke-width="9" stroke-linecap="round"/><path d="M-9,34 V40" stroke="${C.socks}" stroke-width="9"/>${boot(-11)}
-    <g class="kleg"><path d="M9,24 V36" stroke="${skin}" stroke-width="9" stroke-linecap="round"/><path d="M9,34 V40" stroke="${C.socks}" stroke-width="9"/>${boot(12)}</g>`;
+  const boot = (cx, dir=1) => `<g transform="translate(${cx},42) scale(${dir},1)"><path d="M-9,1 C-9,-6 -4,-10 2,-10 L7,-10 C12,-10 15,-6 16,-2 L16,2 C16,4.5 14,5 11,5 L-7,5 C-9,5 -9,3 -9,1 Z" fill="${bt.base}" stroke="rgba(0,0,0,.35)" stroke-width=".9"/><path d="M-8,5 L15,5 L15,7.5 L-8,7.5 Z" fill="${bt.acc}" stroke="rgba(0,0,0,.25)" stroke-width=".6"/><path d="M2,-10 C3,-6 4,-4 6,-3" stroke="rgba(0,0,0,.3)" stroke-width=".7" fill="none"/>${bootMark(bt, -6, -9, 24)}</g>`;
+  const shorts = `<path d="M-14.5,10 h29 l-1.5,13 h-26 z" fill="${C.shorts}" stroke="${line}"/>`;
+  const legs = `<path d="M-7,23 V34" stroke="${skin}" stroke-width="7" stroke-linecap="round"/><path d="M-7,31 V36" stroke="${C.socks}" stroke-width="7"/>${boot(-9, -1)}
+    <g class="kleg"><path d="M7,23 V34" stroke="${skin}" stroke-width="7" stroke-linecap="round"/><path d="M7,31 V36" stroke="${C.socks}" stroke-width="7"/>${boot(9, 1)}</g>`;
   const hl = 'rgba(255,255,255,.28)';
   const hairs = {
     dandy:   `<path d="M-20,-45 C-22,-66 16,-72 21,-52 C22,-45 19,-41 15,-46 C11,-52 3,-51 -5,-46 C-11,-43 -17,-41 -20,-45 Z" fill="${hairC}"/><path d="M-16,-50 C-14,-60 -4,-66 8,-64" stroke="${hl}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
     twoblock:`<path d="M-19,-48 C-19,-67 19,-67 19,-48 L17,-45 C14,-52 -14,-52 -17,-45 Z" fill="${hairC}"/><path d="M-11,-61 l3,-7 M-3,-64 l2,-8 M6,-63 l3,-7 M13,-58 l3,-5" stroke="${hairC}" stroke-width="3" stroke-linecap="round"/><path d="M-8,-59 C-2,-63 6,-63 11,-59" stroke="${hl}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
     pomade:  `<path d="M-19,-46 C-23,-62 -9,-73 8,-71 C21,-69 23,-56 19,-46 C14,-54 -12,-56 -19,-46 Z" fill="${hairC}"/><path d="M-12,-62 C-4,-67 6,-67 13,-62" stroke="${hl}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-20,-50 C-16,-58 -12,-62 -8,-64" stroke="${hl}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
     curtain: `<path d="M-20,-46 C-22,-67 22,-67 20,-46 C16,-53 9,-55 4,-50 L0,-47 L-4,-50 C-9,-55 -16,-53 -20,-46 Z" fill="${hairC}"/><path d="M0,-64 L0,-51" stroke="${hl}" stroke-width="1.6" stroke-linecap="round"/><path d="M-13,-58 C-9,-62 -5,-62 -3,-59 M13,-58 C9,-62 5,-62 3,-59" stroke="${hl}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
-    curls:   `<path d="M-22,-46 C-29,-56 -23,-71 -12,-69 C-10,-80 3,-82 7,-73 C16,-79 27,-70 23,-60 C29,-53 25,-43 17,-45 C10,-41 -8,-41 -15,-45 C-22,-43 -27,-50 -22,-46 Z" fill="${hairC}"/><g fill="${hl}"><circle cx="-13" cy="-62" r="2.6"/><circle cx="1" cy="-71" r="2.6"/><circle cx="15" cy="-62" r="2.6"/><circle cx="-6" cy="-54" r="2"/><circle cx="9" cy="-54" r="2"/></g>`,
+    curls:   `<path d="M-19.5,-47 C-22,-52 -21,-58 -17,-61 C-17,-66 -12,-70 -7,-68 C-4,-72 3,-72 6,-68 C11,-70 17,-67 17,-61 C21,-58 22,-52 19.5,-47 C17,-50 13,-51 9,-49.5 C5,-51.5 -1,-51.5 -5,-49.5 C-10,-51 -15,-50 -19.5,-47 Z" fill="${hairC}"/><g fill="none" stroke="${hl}" stroke-width="1.6" stroke-linecap="round"><path d="M-14,-58 c1,-3 4,-4 6,-2"/><path d="M-3,-64 c1,-3 4,-3 6,-1"/><path d="M8,-60 c1,-3 4,-3 6,-1"/><path d="M-9,-53 c1,-2 3,-3 5,-2"/><path d="M4,-54 c1,-2 3,-3 5,-2"/></g>`,
     spiky:   `<path d="M-19,-46 C-21,-56 -15,-60 -12,-67 C-8,-60 -4,-62 -1,-71 C2,-62 6,-62 9,-69 C11,-60 16,-60 18,-58 C21,-52 20,-48 19,-46 C12,-52 -12,-52 -19,-46 Z" fill="${hairC}"/><path d="M-12,-62 l1,-3 M-1,-66 l0,-3 M9,-64 l1,-3" stroke="${hl}" stroke-width="2.5" stroke-linecap="round"/>`,
     ai:      `<path d="M-18,-48 C-18,-64 18,-64 18,-48 Z" fill="#90a4ae"/><rect x="-6" y="-70" width="12" height="8" rx="2" fill="#90a4ae"/>`,
   };
-  const head = `<circle cx="0" cy="-44" r="19" fill="${o.ai ? '#eceff1' : skin}"/>${hairs[o.hair] || hairs.dandy}
-    <circle cx="-6" cy="-45" r="2.4" fill="#1b2238"/><circle cx="7" cy="-45" r="2.4" fill="#1b2238"/><path d="M-5,-37 q5,4 10,0" stroke="#7a4a3a" stroke-width="1.6" fill="none"/>${o.ai ? '<rect x="-12" y="-50" width="24" height="9" rx="3" fill="#263238" opacity=".85"/><rect x="-9" y="-48" width="7" height="5" fill="#00e5ff"/><rect x="2" y="-48" width="7" height="5" fill="#00e5ff"/>' : ''}`;
+  const lift = o.hair==='curtain' ? -3 : o.hair==='pomade' ? -1 : 0;   // 위치만 위로 (눈을 안 가리게)
+  const head = `<g transform="translate(0,-3)"><circle cx="0" cy="-44" r="17" fill="${o.ai ? '#eceff1' : skin}"/><g transform="translate(0,${-44+lift}) scale(.9) translate(0,44)">${hairs[o.hair] || hairs.dandy}</g>
+    <circle cx="-5.5" cy="-45" r="2.2" fill="#1b2238"/><circle cx="6.5" cy="-45" r="2.2" fill="#1b2238"/><circle cx="-11" cy="-40" r="2.6" fill="#ff8a80" opacity=".35"/><circle cx="12" cy="-40" r="2.6" fill="#ff8a80" opacity=".35"/><path d="M-4.5,-37.5 q5,4 10,0" stroke="#7a4a3a" stroke-width="1.5" fill="none"/>${o.ai ? '<rect x="-12" y="-50" width="24" height="9" rx="3" fill="#263238" opacity=".85"/><rect x="-9" y="-48" width="7" height="5" fill="#00e5ff"/><rect x="2" y="-48" width="7" height="5" fill="#00e5ff"/>' : ''}</g>`;
   const label = o.name ? `<text x="0" y="-72" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="3" paint-order="stroke">${String(o.name).replace(/</g,'&lt;')}</text>` : '';
-  return `<defs><clipPath id="kshirt"><path d="M-17,-24 C-17,-34 17,-34 17,-24 L19,10 L-19,10 Z"/></clipPath></defs><ellipse cx="0" cy="44" rx="30" ry="8" fill="rgba(0,0,0,.25)"/>${legs}${shirt}${pat}${num}${crest}${shorts}${sleeves}${head}${label}`;
+  return `<defs><clipPath id="kshirt"><path d="M-13,-22 C-13,-27 -8,-29 -5.5,-27 C-3,-24.5 3,-24.5 5.5,-27 C8,-29 13,-27 13,-22 L14.5,10 L-14.5,10 Z"/></clipPath></defs><ellipse cx="0" cy="44" rx="30" ry="8" fill="rgba(0,0,0,.25)"/>${legs}${neck}${shirt}${pat}${num}${crest}${shorts}${sleeves}${head}${label}`;
 }
 const COMMENT = {   // 해설자 톤 (N = 아이 이름)
   kickStart: ['자, N 선수가 공 앞에 섭니다. 골키퍼와의 눈치 싸움이 시작됐습니다!', 'N 선수, 깊게 숨을 고릅니다. 어디로 찰까요?', '관중들의 함성 속에, N 선수의 킥입니다!', 'N 선수, 자신감 넘치는 표정입니다. 자, 갑니다!'],
@@ -2457,7 +2482,7 @@ const SNS = {
 const Kick = {
   plays: LS.get('kickPlays', 0), pendingOpen:false, style: (() => { const st = Object.assign({ kit:'kor', hair:'dandy', hairColor:'#4e342e', boots:'merc' }, LS.get('kickStyle', {})); if(!BOOTS.find(b => b.id === st.boots)) st.boots = 'merc'; const mig = { short:'dandy', bowl:'curtain', spiky:'spiky', curly:'curls' }; if(mig[st.hair]) st.hair = mig[st.hair]; if(!HAIRS[st.hair]) st.hair = 'dandy'; return st })(),
   turn:0, me:0, ai:0, type:'inside', target:null, busy:false, hold:null, power:0, plan:null, keeping:false, pairs:5,
-  GOAL:{x:250, y:120, w:500, h:200}, COLS:[290,500,710], ROWS:[152,220,288],
+  GOAL:{x:150, y:85, w:700, h:255}, COLS:[192,500,808], ROWS:[118,222,318],   // 큰 골대, 조준점은 기둥·크로스바 바로 안쪽 + 골키퍼 가슴·발밑
   TYPES:{
     inside:  { name:'인사이드킥', tip:'정확해요. 노린 곳으로 잘 가요. 세기는 초록 구간이 딱 좋아요!', dev:0.05, dur:850, arc:40 },
     cannon:  { name:'무회전 캐논슛', tip:'가장 빠르고 공이 흔들리며 날아가요. 아주 가끔(5%) 벗어나요. 빨간 구간이면 골대 밖으로!', dev:0.07, dur:520, arc:20 },
@@ -2473,10 +2498,10 @@ const Kick = {
   renderCustom(){
     const st = this.style, mk = (host, items, cur, on) => { host.innerHTML = ''; for(const [k, label] of items){ const b = document.createElement('button'); b.className = 'opt'; b.textContent = label; b.setAttribute('aria-pressed', k===cur); b.onclick = () => { on(k); this.renderCustom() }; host.appendChild(b) } };
     { const hh = $('kHairOpts'); hh.innerHTML = ''; for(const [k, label] of Object.entries(HAIRS)){ const b = document.createElement('button'); b.className = 'opt hair'; b.setAttribute('aria-pressed', k===st.hair);
-        b.innerHTML = `<svg viewBox="-26 -84 52 50" width="52" height="50"><g transform="translate(0,0)">${playerSVG({ kit:st.kit, hair:k, hairColor:st.hairColor, boots:st.boots, role:'kicker' }).replace(/<ellipse[^>]*\/>/, '')}</g></svg><span>${label}</span>`; b.onclick = () => { st.hair = k; this.renderCustom() }; hh.appendChild(b) } }
-    mk($('kKitOpts'), Object.entries(KITS).filter(([k]) => k!=='ai').map(([k,v]) => [k, v.name]), st.kit, k => st.kit = k);
+        b.innerHTML = `<svg viewBox="-28 -98 56 64" width="56" height="64"><g transform="translate(0,0)">${playerSVG({ kit:st.kit, hair:k, hairColor:st.hairColor, boots:st.boots, role:'kicker' }).replace(/<ellipse[^>]*\/>/, '')}</g></svg><span>${label}</span>`; b.onclick = () => { st.hair = k; this.renderCustom() }; hh.appendChild(b) } }
+    { const kh = $('kKitOpts'); kh.innerHTML = ''; for(const [k, v] of Object.entries(KITS).filter(([k]) => k!=='ai')){ const b = document.createElement('button'); b.className = 'opt kit'; b.setAttribute('aria-pressed', k===st.kit); b.innerHTML = crestSVG(k, 44) + `<span>${v.name}</span>`; b.onclick = () => { st.kit = k; this.renderCustom() }; kh.appendChild(b) } }
     const hc = $('kHairColorOpts'); hc.innerHTML = ''; for(const c of HAIR_COLORS){ const b = document.createElement('button'); b.className = 'sw'; b.style.background = c; b.title = '머리 색'; b.setAttribute('aria-pressed', c===st.hairColor); b.onclick = () => { st.hairColor = c; this.renderCustom() }; hc.appendChild(b) }
-    const bh = $('kBootOpts'); bh.innerHTML = ''; for(const bm of BOOTS){ const b = document.createElement('button'); b.className = 'opt boot'; b.innerHTML = bootIcon(bm) + `<span>${bm.name}</span>`; b.setAttribute('aria-pressed', bm.id===st.boots); b.onclick = () => { st.boots = bm.id; this.renderCustom() }; bh.appendChild(b) }
+    const bh = $('kBootOpts'); bh.innerHTML = ''; for(const bm of BOOTS){ const b = document.createElement('button'); b.className = 'opt boot'; b.innerHTML = `<span class="bi" style="--c:${bm.base}">${bootIcon(bm, 92)}</span><span class="bn">${bm.name}</span>`; b.setAttribute('aria-pressed', bm.id===st.boots); b.onclick = () => { st.boots = bm.id; this.renderCustom() }; bh.appendChild(b) }
     $('kPrevK').innerHTML = `<g transform="translate(0,20)">${playerSVG({ kit:st.kit, hair:st.hair, hairColor:st.hairColor, boots:st.boots, role:'kicker', num:30 })}</g>`;
     $('kPrevG').innerHTML = `<g transform="translate(0,20)">${playerSVG({ kit:st.kit, hair:st.hair, hairColor:st.hairColor, boots:st.boots, role:'gk', num:1 })}</g>`;
     LS.set('kickStyle', st);
@@ -2519,11 +2544,11 @@ const Kick = {
         <pattern id="knet" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0,0 L18,18 M18,0 L0,18" stroke="rgba(255,255,255,.45)" stroke-width="1"/></pattern></defs>
       <rect width="1000" height="620" fill="url(#kgrass)"/>
       ${[0,1,2,3,4,5].map(i => `<rect x="0" y="${i*100+20}" width="1000" height="50" fill="rgba(255,255,255,.05)"/>`).join('')}
-      <rect x="150" y="330" width="700" height="4" fill="rgba(255,255,255,.7)"/><circle cx="500" cy="540" r="5" fill="#fff" opacity=".8"/>
+      <rect x="90" y="348" width="820" height="4" fill="rgba(255,255,255,.7)"/><circle cx="500" cy="540" r="5" fill="#fff" opacity=".8"/>
       <rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" fill="url(#knet)"/>
       <path d="M${g.x},${g.y+g.h} V${g.y} H${g.x+g.w} V${g.y+g.h}" stroke="#fff" stroke-width="10" fill="none" stroke-linejoin="round"/>
       <g id="kTargets">${this.COLS.map((x,ci) => this.ROWS.map((y,ri) => `<g class="tgt" data-c="${ci}" data-r="${ri}"><circle cx="${x}" cy="${y}" r="16" fill="rgba(255,255,255,.55)" stroke="rgba(0,0,0,.25)" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="#1b2238"/></g>`).join('')).join('')}</g>
-      <g id="gk" transform="translate(500,250)"><g transform="scale(1.15) translate(0,-6)">${keeper}</g></g>
+      <g id="gk" transform="translate(500,262)"><g transform="scale(1.45) translate(0,-8)">${keeper}</g></g>
       <g id="kicker" transform="translate(432,520)">${kicker}</g>
       <g id="kBall" transform="translate(500,540)"><circle r="16" fill="#fff" stroke="#1b2238" stroke-width="2"/><path d="M0,-16 L-8,-6 L-4,6 L4,6 L8,-6 Z" fill="#1b2238" transform="scale(.7)"/></g>`;
     $('kField').querySelectorAll('.tgt').forEach(t => t.onclick = () => { if(this.busy) return; $('kField').querySelectorAll('.tgt').forEach(o => o.classList.remove('on')); t.classList.add('on'); this.target = { c:+t.dataset.c, r:+t.dataset.r };
@@ -2547,7 +2572,7 @@ const Kick = {
     if(this.keeping){ this.keep(); return }
     clearInterval(this.hold); const t0 = performance.now(); this.hold = setInterval(() => { const el = (performance.now() - t0) / 1600; const ph = el % 2; this.power = ph <= 1 ? ph : 2 - ph; $('kGauge').style.width = Math.round(this.power*100) + '%' }, 30) },
   endHold(){ if(!this.hold) return; clearInterval(this.hold); this.hold = null; if(this.busy || !this.target || this.keeping) return; this.shoot(this.power) },
-  zoneOf(lx, ly){ return { c: lx < 417 ? 0 : lx < 583 ? 1 : 2, r: ly < 187 ? 0 : ly < 253 ? 1 : 2 } },
+  zoneOf(lx, ly){ return { c: lx < 383 ? 0 : lx < 617 ? 1 : 2, r: ly < 170 ? 0 : ly < 272 ? 1 : 2 } },
   inGoal(lx, ly){ const g = this.GOAL; return lx > g.x + 12 && lx < g.x + g.w - 12 && ly > g.y + 12 && ly < g.y + g.h + 20 },
   fly(lx, ly, type, power, done){
     const T = this.TYPES[type], ball = $('kBall'), sx = 500, sy = 540, t0 = performance.now(), dur = T.dur * (0.75 + 0.5*(1-power));
@@ -2559,14 +2584,14 @@ const Kick = {
       if(t < 1) requestAnimationFrame(step); else done() };
     requestAnimationFrame(step);
   },
-  dive(c, r){ const gx = this.COLS[c], gy = r===0 ? 190 : r===2 ? 282 : 250, rot = c===0 ? -65 : c===2 ? 65 : 0; setTimeout(() => $('gk').setAttribute('transform', `translate(${gx},${gy}) rotate(${rot})`), 120) },
+  dive(c, r){ const gx = c===0 ? 230 : c===2 ? 770 : 500, gy = r===0 ? 195 : r===2 ? 300 : 262, rot = c===0 ? -70 : c===2 ? 70 : 0; setTimeout(() => $('gk').setAttribute('transform', `translate(${gx},${gy}) rotate(${rot})`), 120) },
   shoot(power){   // 세준이가 차요
     this.busy = true; $('kShoot').disabled = true;
     const T = this.TYPES[this.type], g = this.GOAL, tc = this.target.c, tr = this.target.r, plan = this.plan;
     let dev = T.dev; if(this.type==='cannon') dev = 0.04 + 0.03*power; if(power < 0.3) dev += 0.05;   // 캐논슛: 흔들리지만 골대 안엔 거의 들어가요
     let lx = this.COLS[tc] + (Math.random()-.5)*2*dev*g.w, ly = this.ROWS[tr] + (Math.random()-.5)*2*dev*g.h;
     if(this.type==='outfront'){ const dir = tc===0 ? -1 : tc===2 ? 1 : (Math.random()<.5?-1:1); lx += dir*(18 + 40*power) }
-    if(this.type==='panenka'){ lx = 500 + (Math.random()-.5)*60; ly = 165 + (Math.random()-.5)*50; if(power > 0.75) ly = g.y - 40 - Math.random()*40 }
+    if(this.type==='panenka'){ lx = 500 + (Math.random()-.5)*70; ly = 150 + (Math.random()-.5)*60; if(power > 0.75) ly = g.y - 40 - Math.random()*40 }
     if(this.type==='cannon' && Math.random() < 0.05){ if(Math.random()<.5) ly = g.y - 30 - Math.random()*50; else lx = tc===0 ? g.x - 30 - Math.random()*40 : g.x + g.w + 30 + Math.random()*40 }   // 캐논슛은 5%만 골대 밖으로
     if(power > 0.86 && this.type !== 'panenka'){ if(Math.random() < (power-0.86)/0.14 * 0.9){ if(Math.random()<.5) ly = g.y - 30 - Math.random()*60; else lx = tc===0 ? g.x - 30 - Math.random()*40 : tc===2 ? g.x + g.w + 30 + Math.random()*40 : lx } }
     const inG = this.inGoal(lx, ly), z = this.zoneOf(lx, ly), weak = power < 0.3;
