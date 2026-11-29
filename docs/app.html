@@ -107,6 +107,8 @@ main::-webkit-scrollbar{width:8px}main::-webkit-scrollbar-thumb{background:var(-
 .kick .tgt circle{transition:r .15s,fill .15s}
 .kick .tgt.on circle{fill:#ffd54f;stroke:#fff}
 #gk{transition:transform .55s cubic-bezier(.3,.8,.4,1)}
+#gk,#kicker,#kBall{pointer-events:none}
+.kick .tgt circle{pointer-events:all}
 #kickerLeg{transform-box:fill-box;transform-origin:50% 0;transition:transform .15s}
 .kick.swing #kickerLeg{transform:rotate(-70deg)}
 .kick .kend{background:#fff;border-radius:18px;padding:22px 26px;text-align:center;max-width:560px}
@@ -1026,7 +1028,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.11.29 12:49';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.11.29 12:51';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -2392,12 +2394,12 @@ function bootIcon(b, w=96){   // 고르기 화면용 옆모습 (뒤꿈치·발�
   const dark = 'rgba(0,0,0,.28)', lite = 'rgba(255,255,255,.35)';
   return `<svg viewBox="0 0 60 32" width="${w}" height="${Math.round(w*32/60)}">
     <ellipse cx="30" cy="29" rx="26" ry="2.2" fill="rgba(0,0,0,.18)"/>
-    <path d="M5,20 C3,12 9,5 20,4 C24,3.6 27,6 30,8 C36,11 44,12 51,14 C56,15.5 58,19 57,22 C56,24 54,24.5 50,24.5 L9,25.5 C6,25.6 5,23 5,20 Z" fill="${b.base}" stroke="${dark}" stroke-width="1"/>
-    <path d="M9,25.5 L50,24.5 C54,24.5 56,24 57,22 L57,25 C57,27 55,27.5 52,27.5 L9,28 C6,28 5,27 5,25 Z" fill="${b.acc}" stroke="${dark}" stroke-width=".8"/>
+    <path d="M5,21 C4,15 8,10 16,9 C21,8.5 25,11 30,13 C37,16 45,17 53,19 C57,20 58,23 56,24.5 L9,26 C6.5,26 5,24 5,21 Z" fill="${b.base}" stroke="${dark}" stroke-width="1"/>
+    <path d="M9,26 L56,24.5 L56,26.5 C56,27.5 55,28 53,28 L9,28.5 C6.5,28.5 5.5,27.5 5.5,26.5 Z" fill="${b.acc}" stroke="${dark}" stroke-width=".7"/>
     <g fill="#263238"><circle cx="12" cy="28.5" r="1.3"/><circle cx="20" cy="28.8" r="1.3"/><circle cx="30" cy="28.6" r="1.3"/><circle cx="42" cy="28.2" r="1.3"/><circle cx="51" cy="27.8" r="1.3"/></g>
-    <path d="M20,4 C23,9 26,11 30,12" stroke="${dark}" stroke-width=".9" fill="none"/>
-    <path d="M22,7 l5,1.2 M23.5,9.5 l5,1.2 M25,12 l4.5,1" stroke="${b.acc==='#fff' || b.acc==='#ffffff' ? '#ddd' : '#fff'}" stroke-width="1.1" stroke-linecap="round" opacity=".9"/>
-    <path d="M8,10 C10,7 14,5.5 18,5" stroke="${lite}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M16,9 C19,13 22,15 27,16" stroke="${dark}" stroke-width=".9" fill="none"/>
+    <path d="M18,12 l4.5,1 M19.5,14.5 l4.5,1 M21,17 l4,.8" stroke="${b.acc==='#fff' || b.acc==='#ffffff' ? '#ddd' : '#fff'}" stroke-width="1" stroke-linecap="round" opacity=".9"/>
+    <path d="M8,14 C10,11.5 12.5,10 15.5,9.5" stroke="${lite}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
     ${bootMark(b, 2, 4, 60)}
   </svg>`;
 }
@@ -2423,7 +2425,7 @@ function playerSVG(o){
   const cx = o.kit==='arg' ? 5.5 : (C.sponsor || o.kit==='kor') ? 5.5 : -5.5;
   const crest = CRESTS[o.kit] ? `<g transform="translate(${cx},${gk ? -16 : -18}) scale(.5)">${CRESTS[o.kit]}</g>` : '';   // 왼가슴(보는 쪽 오른쪽)
   const bt = (typeof o.boots === 'object' && o.boots) ? o.boots : (BOOTS.find(b => b.id === o.boots) || BOOTS[0]);
-  const boot = (cx, dir=1) => `<g transform="translate(${cx},42) scale(${dir},1)"><path d="M-9,1 C-9,-6 -4,-10 2,-10 L7,-10 C12,-10 15,-6 16,-2 L16,2 C16,4.5 14,5 11,5 L-7,5 C-9,5 -9,3 -9,1 Z" fill="${bt.base}" stroke="rgba(0,0,0,.35)" stroke-width=".9"/><path d="M-8,5 L15,5 L15,7.5 L-8,7.5 Z" fill="${bt.acc}" stroke="rgba(0,0,0,.25)" stroke-width=".6"/><path d="M2,-10 C3,-6 4,-4 6,-3" stroke="rgba(0,0,0,.3)" stroke-width=".7" fill="none"/>${bootMark(bt, -6, -9, 24)}</g>`;
+  const boot = (cx, dir=1) => `<g transform="translate(${cx},43) scale(${dir},1)"><path d="M-8,1.5 C-8,-2.5 -5,-5 -1,-5.5 L4,-5.5 C9,-5.5 14,-3.5 18,-1 C19.5,-.2 19.5,2 18,2.5 L-6,3 C-7.5,3 -8,2.5 -8,1.5 Z" fill="${bt.base}" stroke="rgba(0,0,0,.35)" stroke-width=".8"/><path d="M-7,3 L18,2.5 L18,4 L-7,4.5 Z" fill="${bt.acc}" stroke="rgba(0,0,0,.25)" stroke-width=".5"/><g fill="#263238"><circle cx="-4" cy="5.2" r=".9"/><circle cx="2" cy="5.2" r=".9"/><circle cx="9" cy="5" r=".9"/><circle cx="15" cy="4.8" r=".9"/></g><path d="M-1,-5.5 C0,-3.5 1,-2.5 3,-2" stroke="rgba(0,0,0,.3)" stroke-width=".6" fill="none"/>${bootMark(bt, -4, -5.5, 20)}</g>`;
   const shorts = `<path d="M-14.5,10 h29 l-1.5,13 h-26 z" fill="${C.shorts}" stroke="${line}"/>`;
   const legs = `<path d="M-7,23 V34" stroke="${skin}" stroke-width="7" stroke-linecap="round"/><path d="M-7,31 V36" stroke="${C.socks}" stroke-width="7"/>${boot(-9, -1)}
     <g class="kleg"><path d="M7,23 V34" stroke="${skin}" stroke-width="7" stroke-linecap="round"/><path d="M7,31 V36" stroke="${C.socks}" stroke-width="7"/>${boot(9, 1)}</g>`;
@@ -2479,6 +2481,16 @@ const SNS = {
   win: ['N 선수 승리!!! 🏆🎉 오늘 밤은 잔치다', '역대급 승부차기였어요… 전설의 시작 ✨', '체육 선생님: N이 내일 학교에서 사인 받아야겠다 ✍️', '할머니: 우리 강아지 최고 💕💕', 'AI: 다음엔 꼭 이길 거야… (울먹) 🤖'],
   lose: ['졌지만 멋졌다 N!! 👏', '다음 경기는 N이 이긴다에 한 표 🗳️', 'AI 너무했어… 그래도 재밌었어요 😆'],
 };
+function ballSVG(r=19){   // 공인구 느낌: 음영 + 오각형 패널 + 솔기
+  const k = r/20, pent = (cx, cy, rr, rot=0) => { const pts = []; for(let i=0;i<5;i++){ const a = rot + i*Math.PI*2/5 - Math.PI/2; pts.push(`${(cx+Math.cos(a)*rr).toFixed(1)},${(cy+Math.sin(a)*rr).toFixed(1)}`) } return `<polygon points="${pts.join(' ')}" fill="#1b2238"/>` };
+  return `<defs><radialGradient id="ballG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eef1f5"/><stop offset="1" stop-color="#b8c0cc"/></radialGradient><clipPath id="ballC"><circle r="${r}"/></clipPath></defs>
+    <circle r="${r}" fill="url(#ballG)" stroke="#2b3445" stroke-width="${1.2*k}"/>
+    <g clip-path="url(#ballC)" transform="scale(${k})">
+      ${pent(0,-2,6.5)}${pent(-13,7,5.2,0.6)}${pent(13,7,5.2,-0.6)}${pent(-9,-16,4.8,0.3)}${pent(9,-16,4.8,-0.3)}${pent(0,19,5,0)}
+      <g stroke="#2b3445" stroke-width="1.1" fill="none" opacity=".8"><path d="M0,-8.5 L0,-13 M-6,-4 L-10,-7 M6,-4 L10,-7 M-4,3.5 L-9,8 M4,3.5 L9,8"/><path d="M-13,12 L-13,17 M13,12 L13,17 M-9,-20.5 L-9,-25 M9,-20.5 L9,-25"/></g>
+      <ellipse cx="-7" cy="-9" rx="5" ry="3" fill="#fff" opacity=".55" transform="rotate(-30 -7 -9)"/>
+    </g>`;
+}
 const Kick = {
   plays: LS.get('kickPlays', 0), pendingOpen:false, style: (() => { const st = Object.assign({ kit:'kor', hair:'dandy', hairColor:'#4e342e', boots:'merc' }, LS.get('kickStyle', {})); if(!BOOTS.find(b => b.id === st.boots)) st.boots = 'merc'; const mig = { short:'dandy', bowl:'curtain', spiky:'spiky', curly:'curls' }; if(mig[st.hair]) st.hair = mig[st.hair]; if(!HAIRS[st.hair]) st.hair = 'dandy'; return st })(),
   turn:0, me:0, ai:0, type:'inside', target:null, busy:false, hold:null, power:0, plan:null, keeping:false, pairs:5,
@@ -2550,7 +2562,7 @@ const Kick = {
       <g id="kTargets">${this.COLS.map((x,ci) => this.ROWS.map((y,ri) => `<g class="tgt" data-c="${ci}" data-r="${ri}"><circle cx="${x}" cy="${y}" r="16" fill="rgba(255,255,255,.55)" stroke="rgba(0,0,0,.25)" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="#1b2238"/></g>`).join('')).join('')}</g>
       <g id="gk" transform="translate(500,262)"><g transform="scale(1.45) translate(0,-8)">${keeper}</g></g>
       <g id="kicker" transform="translate(432,520)">${kicker}</g>
-      <g id="kBall" transform="translate(500,540)"><circle r="16" fill="#fff" stroke="#1b2238" stroke-width="2"/><path d="M0,-16 L-8,-6 L-4,6 L4,6 L8,-6 Z" fill="#1b2238" transform="scale(.7)"/></g>`;
+      <g id="kBall" transform="translate(500,540)">${ballSVG(19)}</g>`;
     $('kField').querySelectorAll('.tgt').forEach(t => t.onclick = () => { if(this.busy) return; $('kField').querySelectorAll('.tgt').forEach(o => o.classList.remove('on')); t.classList.add('on'); this.target = { c:+t.dataset.c, r:+t.dataset.r };
       this.msg(this.keeping ? '좋아요! 🧤 막기! 버튼을 누르면 AI가 슛을 해요. 세준이는 고른 쪽으로 몸을 날려요.' : '좋아요! 이제 ⚽ 버튼을 꾹 눌러 세기를 맞추고 떼면 슛!') });
   },
