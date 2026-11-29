@@ -112,6 +112,11 @@ main::-webkit-scrollbar{width:8px}main::-webkit-scrollbar-thumb{background:var(-
 .kick .tgt.on circle{fill:#ffd54f;stroke:#fff}
 #gk{transition:transform .55s cubic-bezier(.3,.8,.4,1)}
 #gk,#kicker,#kBall{pointer-events:none}
+#gk .armL,#gk .armR{transform-box:fill-box;transition:transform .28s cubic-bezier(.3,.9,.4,1.1)}
+#gk .armL{transform-origin:100% 0}#gk .armR{transform-origin:0 0}
+#gk.dive .armL{transform:rotate(155deg)}#gk.dive .armR{transform:rotate(-155deg)}      /* 몸 날릴 때: 두 팔을 머리 위로 쭉 (슈퍼맨) */
+#gk.spread .armL{transform:rotate(60deg)}#gk.spread .armR{transform:rotate(-60deg)}     /* 가운데 지킬 때: 양팔 활짝 */
+#gk.ready .armL{transform:rotate(25deg)}#gk.ready .armR{transform:rotate(-25deg)}       /* 대기: 살짝 벌림 */
 .kick .tgt circle{pointer-events:all}
 .kick .tgt{filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
 #kicker{transform:translate(432px,520px);transition:transform .18s ease-out}
@@ -1038,7 +1043,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.11.29 13:16';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.11.29 13:18';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -2435,7 +2440,7 @@ function playerSVG(o){
     : `<path d="M-14.5,9 h29" stroke="${C.trim}" stroke-width="2.4"/>`;
   const gloveC = C.trim==='#212121' ? '#66bb6a' : C.trim;
   const sleeves = gk
-    ? `<path d="M-12.5,-22.5 C-18,-21 -25,-11 -26.5,4 L-19.5,6 C-18.5,-6 -15.5,-15 -12.5,-20 Z" fill="${C.shirt}" stroke="${line}"/><path d="M12.5,-22.5 C18,-21 25,-11 26.5,4 L19.5,6 C18.5,-6 15.5,-15 12.5,-20 Z" fill="${C.shirt}" stroke="${line}"/><circle cx="-23.5" cy="10" r="6" fill="${gloveC}" stroke="#fff" stroke-width="1.3"/><circle cx="23.5" cy="10" r="6" fill="${gloveC}" stroke="#fff" stroke-width="1.3"/>`
+    ? `<g class="armL"><path d="M-12.5,-22.5 C-18,-21 -25,-11 -26.5,4 L-19.5,6 C-18.5,-6 -15.5,-15 -12.5,-20 Z" fill="${C.shirt}" stroke="${line}"/><circle cx="-23.5" cy="10" r="6" fill="${gloveC}" stroke="#fff" stroke-width="1.3"/></g><g class="armR"><path d="M12.5,-22.5 C18,-21 25,-11 26.5,4 L19.5,6 C18.5,-6 15.5,-15 12.5,-20 Z" fill="${C.shirt}" stroke="${line}"/><circle cx="23.5" cy="10" r="6" fill="${gloveC}" stroke="#fff" stroke-width="1.3"/></g>`
     : `<path d="M-12.5,-22.5 C-17,-21.5 -21.5,-16.5 -22.5,-7 L-15.5,-5.5 C-15,-11 -14,-16.5 -12.5,-20 Z" fill="${C.shirt}" stroke="${line}"/><path d="M12.5,-22.5 C17,-21.5 21.5,-16.5 22.5,-7 L15.5,-5.5 C15,-11 14,-16.5 12.5,-20 Z" fill="${C.shirt}" stroke="${line}"/><path d="M-22.5,-7 L-15.5,-5.5 M22.5,-7 L15.5,-5.5" stroke="${C.trim}" stroke-width="2" stroke-linecap="round"/><path d="M-19,-6 L-20.5,6 M19,-6 L20.5,6" stroke="${skin}" stroke-width="5" stroke-linecap="round"/><circle cx="-21" cy="9" r="3.6" fill="${skin}"/><circle cx="21" cy="9" r="3.6" fill="${skin}"/>`;
   const num = (!gk && C.sponsor) ? `<text x="0" y="0" text-anchor="middle" font-size="7" font-weight="800" fill="${C.sponsorC}" font-family="Arial, sans-serif" letter-spacing=".4">${C.sponsor}</text>`
     : (!gk && C.frontNum && o.num) ? `<text x="-1.5" y="3" text-anchor="middle" font-size="11" font-weight="800" fill="#141414" font-family="Arial, sans-serif">${o.num}</text>` : '';   // 등번호는 등에만(아르헨티나는 실제처럼 앞에도)
@@ -2629,7 +2634,7 @@ const Kick = {
       <rect x="40" y="358" width="920" height="4" fill="rgba(255,255,255,.7)"/><circle cx="500" cy="540" r="5" fill="#fff" opacity=".8"/>
       <rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" fill="url(#knet)"/>
       <path d="M${g.x},${g.y+g.h} V${g.y} H${g.x+g.w} V${g.y+g.h}" stroke="#fff" stroke-width="10" fill="none" stroke-linejoin="round"/>
-      <g id="gk" transform="translate(500,268)"><g transform="scale(1.65) translate(0,-8)">${keeper}</g></g>
+      <g id="gk" class="ready" transform="translate(500,268)"><g transform="scale(1.65) translate(0,-8)">${keeper}</g></g>
       <g id="kicker" transform="translate(432,520)">${kicker}</g>
       <g id="kTargets">${this.COLS.map((x,ci) => this.ROWS.map((y,ri) => `<g class="tgt" data-c="${ci}" data-r="${ri}"><circle cx="${x}" cy="${y}" r="16" fill="rgba(255,255,255,.55)" stroke="rgba(0,0,0,.25)" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="#1b2238"/></g>`).join('')).join('')}</g>
       <g id="kBall" transform="translate(500,540)"><g id="ballStatic">${ballSVG(15)}</g><g id="ballSpin" opacity="0"><circle r="15" fill="#f3f5f8" stroke="#2b3445" stroke-width="1.1"/><g fill="none" stroke="#9aa3b2" stroke-width="1.8" opacity=".7"><circle r="11"/><circle r="7"/><circle r="3.5"/></g><g fill="none" stroke="#2b3445" stroke-width="1.3" opacity=".35"><circle r="13"/><circle r="9"/><circle r="5.3"/></g><ellipse cx="-5" cy="-6.5" rx="4" ry="2.4" fill="#fff" opacity=".6" transform="rotate(-30 -5 -6.5)"/></g></g>`;
@@ -2677,7 +2682,8 @@ const Kick = {
       if(t < 1) requestAnimationFrame(step); else { $('ballStatic').setAttribute('opacity', 1); $('ballSpin').setAttribute('opacity', 0); done() } };
     requestAnimationFrame(step);
   },
-  dive(c, r){ const gx = c===0 ? 190 : c===2 ? 810 : 500, gy = r===0 ? 185 : r===2 ? 305 : 268, rot = c===0 ? -72 : c===2 ? 72 : 0; setTimeout(() => $('gk').setAttribute('transform', `translate(${gx},${gy}) rotate(${rot})`), 380) },   // 임팩트 직후에 몸을 날려요
+  dive(c, r){ const gx = c===0 ? 190 : c===2 ? 810 : 500, gy = r===0 ? 185 : r===2 ? 305 : 268, rot = c===0 ? -72 : c===2 ? 72 : 0;
+    setTimeout(() => { const gk = $('gk'); gk.setAttribute('transform', `translate(${gx},${gy}) rotate(${rot})`); gk.setAttribute('class', (c===1 && r===1) ? 'spread' : 'dive') }, 380) },   // 임팩트 직후에 몸을 날려요 (팔은 슈퍼맨처럼 쭉!)
   shoot(power){   // 세준이가 차요
     this.busy = true; $('kShoot').disabled = true;
     const T = this.TYPES[this.type], g = this.GOAL, tc = this.target.c, tr = this.target.r, plan = this.plan;
