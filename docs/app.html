@@ -2488,11 +2488,6 @@ const Tension = {   // 매치 포인트: 비장한 음악(저음 현악 반복 +
   stop(){ if(!this.on) return; this.on = false; clearTimeout(this.timer); clearInterval(this.vib); try{ navigator.vibrate && navigator.vibrate(0) }catch{}
     const ctx = audio(); try{ if(this.master && ctx){ this.master.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4) } setTimeout(() => { for(const n of this.nodes){ try{ n.stop() }catch{} } this.nodes = [] }, 500) }catch{} },
 };
-    const beat = () => { if(!this.on) return; const t = ctx.currentTime; this.thump(ctx, t, 0.22); this.thump(ctx, t + 0.18, 0.15); this.bpm = Math.min(150, this.bpm + 2); this.timer = setTimeout(beat, 60000 / this.bpm) };
-    beat() },
-  thump(ctx, t, vol){ const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.25); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3); o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.32) },
-  stop(){ if(!this.on) return; this.on = false; clearTimeout(this.timer); const ctx = audio(); if(this.drone && ctx){ try{ this.drone.g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.3); this.drone.o.stop(ctx.currentTime + 0.35) }catch{} } this.drone = null },
-};
 /* SNS 반응 (초1도 알 수 있는 말로) */
 const SNS_WHO = [['⚽','축구팬123','@soccer_fan'],['🏫','체육 선생님','@pe_teacher'],['👵','할머니','@grandma_love'],['👨','옆집 아저씨','@next_door'],['📰','스포츠 뉴스','@sports_news'],['🧒','1학년 3반 친구','@classmate'],['📣','N이 팬클럽','@N_fanclub'],['🎥','하이라이트 채널','@highlight_tv'],['🐶','강아지 집사','@puppy_mom'],['👩‍🍳','급식 선생님','@lunch_lady']];
 const SNS = {
