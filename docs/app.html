@@ -1038,7 +1038,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.11.29 13:15';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.11.29 13:16';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -2541,14 +2541,19 @@ const SNS = {
   win: ['N 선수 승리!!! 🏆🎉 오늘 밤은 잔치다', '역대급 승부차기였어요… 전설의 시작 ✨', '체육 선생님: N이 내일 학교에서 사인 받아야겠다 ✍️', '할머니: 우리 강아지 최고 💕💕', 'AI: 다음엔 꼭 이길 거야… (울먹) 🤖'],
   lose: ['졌지만 멋졌다 N!! 👏', '다음 경기는 N이 이긴다에 한 표 🗳️', 'AI 너무했어… 그래도 재밌었어요 😆'],
 };
-function ballSVG(r=19){   // 공인구 느낌: 음영 + 오각형 패널 + 솔기
-  const k = r/20, pent = (cx, cy, rr, rot=0) => { const pts = []; for(let i=0;i<5;i++){ const a = rot + i*Math.PI*2/5 - Math.PI/2; pts.push(`${(cx+Math.cos(a)*rr).toFixed(1)},${(cy+Math.sin(a)*rr).toFixed(1)}`) } return `<polygon points="${pts.join(' ')}" fill="#1b2238"/>` };
-  return `<defs><radialGradient id="ballG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eef1f5"/><stop offset="1" stop-color="#b8c0cc"/></radialGradient><clipPath id="ballC"><circle r="${r}"/></clipPath></defs>
-    <circle r="${r}" fill="url(#ballG)" stroke="#2b3445" stroke-width="${1.2*k}"/>
+function ballSVG(r=19){   // 챔피언스리그 공 느낌: 흰 바탕 + 파란 별 패널 + 금색 테두리
+  const k = r/20;
+  const star = (cx, cy, R, rot, big) => { const pts = []; for(let i=0;i<10;i++){ const a = rot + i*Math.PI/5 - Math.PI/2, rr = i%2===0 ? R : R*0.46; pts.push(`${(cx+Math.cos(a)*rr).toFixed(1)},${(cy+Math.sin(a)*rr).toFixed(1)}`) } return `<polygon points="${pts.join(' ')}" fill="url(#ballBlue)" stroke="#c9a24a" stroke-width="${big ? 0.9 : 0.7}" stroke-linejoin="round"/>` };
+  return `<defs><radialGradient id="ballG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eef1f5"/><stop offset="1" stop-color="#b4bcc8"/></radialGradient>
+      <radialGradient id="ballBlue" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#5aa0ff"/><stop offset=".55" stop-color="#1f5fd6"/><stop offset="1" stop-color="#0d3a9a"/></radialGradient>
+      <clipPath id="ballC"><circle r="${r}"/></clipPath></defs>
+    <circle r="${r}" fill="url(#ballG)" stroke="#2b3445" stroke-width="${1.1*k}"/>
     <g clip-path="url(#ballC)" transform="scale(${k})">
-      ${pent(0,-2,6.5)}${pent(-13,7,5.2,0.6)}${pent(13,7,5.2,-0.6)}${pent(-9,-16,4.8,0.3)}${pent(9,-16,4.8,-0.3)}${pent(0,19,5,0)}
-      <g stroke="#2b3445" stroke-width="1.1" fill="none" opacity=".8"><path d="M0,-8.5 L0,-13 M-6,-4 L-10,-7 M6,-4 L10,-7 M-4,3.5 L-9,8 M4,3.5 L9,8"/><path d="M-13,12 L-13,17 M13,12 L13,17 M-9,-20.5 L-9,-25 M9,-20.5 L9,-25"/></g>
-      <ellipse cx="-7" cy="-9" rx="5" ry="3" fill="#fff" opacity=".55" transform="rotate(-30 -7 -9)"/>
+      ${star(0,0,9.5,0,true)}
+      ${[0,1,2,3,4].map(i => { const a = i*Math.PI*2/5 - Math.PI/2 + Math.PI/5; return star(Math.cos(a)*17, Math.sin(a)*17, 7.5, a + Math.PI/2, false) }).join('')}
+      <g stroke="#c9a24a" stroke-width=".6" opacity=".8" fill="none">${[0,1,2,3,4].map(i => { const a = i*Math.PI*2/5 - Math.PI/2; return `<path d="M${(Math.cos(a)*9.5).toFixed(1)},${(Math.sin(a)*9.5).toFixed(1)} L${(Math.cos(a)*22).toFixed(1)},${(Math.sin(a)*22).toFixed(1)}"/>` }).join('')}</g>
+      <circle r="2" fill="#fff" opacity=".9"/>
+      <ellipse cx="-7" cy="-9" rx="6" ry="3.5" fill="#fff" opacity=".5" transform="rotate(-30 -7 -9)"/>
     </g>`;
 }
 const Kick = {
@@ -2713,7 +2718,7 @@ const Kick = {
     if(o.mine){
       if(!o.inG){ this.showRes(o.over ? '🙈' : '😅', o.over ? '하늘로 넘어갔어요' : '골대 밖!'); chime(false); this.say(o.over ? 'over' : 'wide') }
       else if(o.saved){ this.showRes('🧤', '막혔다!'); chime(false); this.say('blocked') }
-      else { this.showRes('⚽', '골!!!'); this.me++; fanfare(); confettiStop = confetti(120, 1800); this.say('goal') }
+      else { this.showRes(`<svg viewBox="-22 -22 44 44" width="1em" height="1em" style="vertical-align:-.15em">${ballSVG(20)}</svg>`, '골!!!'); this.me++; fanfare(); confettiStop = confetti(120, 1800); this.say('goal') }
     } else {
       if(!o.inG){ this.showRes('😂', 'AI가 골대 밖으로!'); chime(true); this.say('aiMiss') }
       else if(o.saved){ this.showRes('🧤', `${(SET.name||'세준').trim()} 선방!!`); fanfare(); confettiStop = confetti(120, 1800); this.say('save') }
