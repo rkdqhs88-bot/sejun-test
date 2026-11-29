@@ -116,7 +116,7 @@ main::-webkit-scrollbar{width:8px}main::-webkit-scrollbar-thumb{background:var(-
 #kicker .kleg{transform-box:fill-box;transform-origin:50% 0}
 .kick.swing #kicker{transform:translate(452px,519px)}
 .kick.swing #kicker .kleg{animation:kickleg .5s ease-out}
-@keyframes kickleg{0%{transform:rotate(0)}30%{transform:rotate(38deg)}60%{transform:rotate(-80deg)}80%{transform:rotate(-55deg)}100%{transform:rotate(0)}}
+@keyframes kickleg{0%{transform:rotate(0)}35%{transform:rotate(40deg)}60%{transform:rotate(-85deg)}80%{transform:rotate(-50deg)}100%{transform:rotate(0)}}
 .kick.swing #kicker .arms{transform:rotate(-6deg)}
 .kick .kend{background:#fff;border-radius:18px;padding:22px 26px;text-align:center;max-width:560px}
 .kick .kend h3{margin:0 0 8px;font-family:var(--display);font-size:34px;color:#d6457a}
@@ -1035,7 +1035,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.11.29 13:09';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.11.29 13:11';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -2599,7 +2599,7 @@ const Kick = {
   voiceQ:[], voiceBusy:false,
   async voice(text){   // 해설은 끊지 않고 순서대로 (최근 2개까지만 쌓아요)
     this.voiceQ.push(text); if(this.voiceQ.length > 2) this.voiceQ.splice(0, this.voiceQ.length - 2); if(this.voiceBusy) return; this.voiceBusy = true;
-    while(this.voiceQ.length && !$('kick').hidden){ const t = this.voiceQ.shift(); try{ await speak(t, 'ko-KR', 1.05) }catch{} await wait(150) }
+    while(this.voiceQ.length && !$('kick').hidden){ const t = this.voiceQ.shift(); const est = 350 + t.replace(/\s/g,'').length * 115; const t0 = Date.now(); try{ await speak(t, 'ko-KR', 1.05) }catch{} const left = est - (Date.now() - t0); if(left > 0) await wait(left); await wait(200) }   // 기기가 일찍 끝났다고 해도 말이 끝날 시간만큼 기다려요
     this.voiceBusy = false; },
   setType(t){ this.type = t; document.querySelectorAll('#kTypes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t===t)); if(!this.keeping) this.msg(`${this.TYPES[t].name}: ${this.TYPES[t].tip}`) },
   drawField(){
@@ -2643,7 +2643,8 @@ const Kick = {
   inGoal(lx, ly){ const g = this.GOAL; return lx > g.x + 12 && lx < g.x + g.w - 12 && ly > g.y + 12 && ly < g.y + g.h + 20 },
   fly(lx, ly, type, power, done){
     if(!Number.isFinite(lx)) lx = 500; if(!Number.isFinite(ly)) ly = 212; if(!Number.isFinite(power)) power = 0.5; if(!this.TYPES[type]) type = 'inside';
-    const T = this.TYPES[type], ball = $('kBall'), sx = 500, sy = 540, t0 = performance.now(), dur = T.dur * (0.75 + 0.5*(1-power)) * (power < 0.3 ? 1.7 : 1);   // 약한 슛은 느릿느릿
+    const IMPACT = 300;   // 다리를 뒤로 젖혔다가 공에 닿는 순간(ms) — 그때 공이 출발해요
+    const T = this.TYPES[type], ball = $('kBall'), sx = 500, sy = 540, t0 = performance.now() + IMPACT, dur = T.dur * (0.75 + 0.5*(1-power)) * (power < 0.3 ? 1.7 : 1);   // 약한 슛은 느릿느릿
     const side = lx < 500 ? -1 : 1;   // 공이 가는 쪽
     // 인사이드: 바깥으로 나갔다가 안으로 감겨 들어옴(회전) · 아웃프런트: 안에서 바깥으로 역회전하며 휨 · 무회전: 회전 없이 솟았다 뚝 떨어짐 · 파넨카: 천천히 띄움
     const curve = type==='inside' ? -side*(55 + 40*power) : type==='outfront' ? side*(70 + 50*power) : 0;
@@ -2652,7 +2653,7 @@ const Kick = {
     const spinning = type==='inside' || type==='outfront';
     $('ballStatic').setAttribute('opacity', spinning ? 0 : 1); $('ballSpin').setAttribute('opacity', spinning ? 1 : 0);
     $('kick').classList.add('swing'); setTimeout(() => $('kick').classList.remove('swing'), 520);
-    const step = now => { let t = Math.min(1, (now - t0)/dur); const e = type==='cannon' ? Math.pow(t, 0.9) : 1 - Math.pow(1-t, 1.6);
+    const step = now => { if(now < t0){ requestAnimationFrame(step); return } let t = Math.min(1, (now - t0)/dur); const e = type==='cannon' ? Math.pow(t, 0.9) : 1 - Math.pow(1-t, 1.6);
       // 무회전: 빠르게 솟구쳤다가(앞쪽 60%) 마지막에 뚝 떨어져요 — 높이 곡선의 꼭대기를 앞으로 당기고 내려오는 쪽을 가파르게
       const lift = type==='cannon' ? arcH*Math.sin(Math.PI*Math.pow(t, 0.62)) : arcH*Math.sin(Math.PI*e);
       const x = sx + (lx - sx)*e + curve*Math.sin(Math.PI*e) + (type==='cannon' ? (Math.random()-.5)*12 : 0);
@@ -2661,7 +2662,7 @@ const Kick = {
       if(t < 1) requestAnimationFrame(step); else { $('ballStatic').setAttribute('opacity', 1); $('ballSpin').setAttribute('opacity', 0); done() } };
     requestAnimationFrame(step);
   },
-  dive(c, r){ const gx = c===0 ? 190 : c===2 ? 810 : 500, gy = r===0 ? 185 : r===2 ? 305 : 268, rot = c===0 ? -72 : c===2 ? 72 : 0; setTimeout(() => $('gk').setAttribute('transform', `translate(${gx},${gy}) rotate(${rot})`), 120) },
+  dive(c, r){ const gx = c===0 ? 190 : c===2 ? 810 : 500, gy = r===0 ? 185 : r===2 ? 305 : 268, rot = c===0 ? -72 : c===2 ? 72 : 0; setTimeout(() => $('gk').setAttribute('transform', `translate(${gx},${gy}) rotate(${rot})`), 380) },   // 임팩트 직후에 몸을 날려요
   shoot(power){   // 세준이가 차요
     this.busy = true; $('kShoot').disabled = true;
     const T = this.TYPES[this.type], g = this.GOAL, tc = this.target.c, tr = this.target.r, plan = this.plan;
