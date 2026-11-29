@@ -1028,7 +1028,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.11.29 13:01';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.11.29 13:02';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -2464,6 +2464,31 @@ const COMMENT = {   // 해설자 톤 (N = 아이 이름) — 실제 중계처럼
   sns: ['지금 SNS가 난리가 났습니다!', 'SNS 반응이 폭발적이에요!', '온라인에서도 난리가 났네요!'],
 };
 /* 긴장되는 순간의 심장 박동 사운드 (결과가 나올 때까지) */
+/* 시작 화면 배경음악: 월드컵 느낌의 응원 팡파르(직접 만든 곡) + 관중 함성. 경기가 시작되면 멈춰요 */
+const Anthem = {
+  on:false, timer:null, nodes:[], master:null,
+  start(){ const ctx = audio(); if(!ctx || this.on) return; this.on = true; try{ ctx.resume() }catch{}
+    const master = ctx.createGain(); master.gain.value = 0.0001; master.connect(ctx.destination); master.gain.exponentialRampToValueAtTime(0.8, ctx.currentTime + 1); this.master = master;
+    // 관중 함성(필터 노이즈, 천천히 커졌다 작아짐)
+    const buf = ctx.createBuffer(1, ctx.sampleRate*2, ctx.sampleRate); const d = buf.getChannelData(0); for(let i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * 0.6;
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.5; const cg = ctx.createGain(); cg.gain.value = 0.035; src.connect(bp); bp.connect(cg); cg.connect(master); src.start(); this.nodes.push(src);
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.12; const lg = ctx.createGain(); lg.gain.value = 0.018; lfo.connect(lg); lg.connect(cg.gain); lfo.start(); this.nodes.push(lfo);
+    // 곡: C장조, 120bpm — 브라스 멜로디 + 패드 + 드럼 (8마디 반복)
+    const bpm = 120, beat = 60/bpm; const chords = [[261.6,329.6,392],[392,493.9,587.3],[220,261.6,329.6],[349.2,440,523.3]];   // C G Am F
+    const melody = [523.3,587.3,659.3,783.9, 783.9,659.3,587.3,523.3, 440,523.3,659.3,587.3, 523.3,493.9,523.3,0, 659.3,783.9,880,783.9, 659.3,587.3,523.3,587.3, 659.3,587.3,523.3,440, 523.3,0,0,0];
+    let step = 0;
+    const tick = () => { if(!this.on) return; const t = ctx.currentTime + 0.05; const bar = Math.floor(step/4) % 8, chord = chords[Math.floor(bar/2) % 4];
+      if(step % 4 === 0) for(const f of chord){ const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + beat*4); o.connect(g); g.connect(master); o.start(t); o.stop(t + beat*4) }
+      const m = melody[step % melody.length]; if(m){ const o = ctx.createOscillator(), g = ctx.createGain(), fl = ctx.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = m; fl.type = 'lowpass'; fl.frequency.value = 1800; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.11, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + beat*0.95); o.connect(fl); fl.connect(g); g.connect(master); o.start(t); o.stop(t + beat);
+        const o2 = ctx.createOscillator(), g2 = ctx.createGain(); o2.type = 'square'; o2.frequency.value = m/2; g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.03, t + 0.03); g2.gain.exponentialRampToValueAtTime(0.0001, t + beat*0.9); o2.connect(fl); o2.start(t); o2.stop(t + beat) }
+      // 드럼: 킥(1,3) 스네어(2,4) 하이햇(매박)
+      if(step % 2 === 0){ const o = ctx.createOscillator(), g = ctx.createGain(); o.type='sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t+0.2); g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t+0.25); o.connect(g); g.connect(master); o.start(t); o.stop(t+0.26) }
+      else { const n = ctx.createBufferSource(); n.buffer = buf; const hp = ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value = 1800; const g = ctx.createGain(); g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.0001, t+0.15); n.connect(hp); hp.connect(g); g.connect(master); n.start(t); n.stop(t+0.16) }
+      step++; this.timer = setTimeout(tick, beat*1000) };
+    tick();
+  },
+  stop(){ if(!this.on) return; this.on = false; clearTimeout(this.timer); const ctx = audio(); try{ if(this.master && ctx) this.master.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.6) }catch{} setTimeout(() => { for(const n of this.nodes){ try{ n.stop() }catch{} } this.nodes = [] }, 700) },
+};
 const Tension = {   // 매치 포인트: 비장한 음악(저음 현악 반복 + 팀파니 박동) + 진동, 결과가 나올 때까지
   on:false, timer:null, vib:null, bpm:92, nodes:[],
   start(){ const ctx = audio(); if(!ctx || this.on) return; this.on = true; this.bpm = 92; try{ ctx.resume() }catch{}
@@ -2523,7 +2548,7 @@ const Kick = {
   open(){
     if(this.plays <= 0){ toast('시험에서 만점(코인 5개)을 받으면 보너스 게임이 열려요! ⚽'); return }
     $('kick').hidden = false; $('kCustom').hidden = false; $('kPlay').hidden = true; $('kMe').textContent = (SET.name||'세준').trim();
-    this.renderCustom();
+    this.renderCustom(); Anthem.start();
   },
   renderCustom(){
     const st = this.style, mk = (host, items, cur, on) => { host.innerHTML = ''; for(const [k, label] of items){ const b = document.createElement('button'); b.className = 'opt'; b.textContent = label; b.setAttribute('aria-pressed', k===cur); b.onclick = () => { on(k); this.renderCustom() }; host.appendChild(b) } };
@@ -2537,12 +2562,12 @@ const Kick = {
     LS.set('kickStyle', st);
   },
   start(){
-    this.plays--; LS.set('kickPlays', this.plays); renderHome();
+    Anthem.stop(); this.plays--; LS.set('kickPlays', this.plays); renderHome();
     this.turn = 0; this.me = 0; this.ai = 0; this.type = 'inside'; this.target = null; this.busy = false; this.pairs = 5;
     $('kCustom').hidden = true; $('kPlay').hidden = false; $('kScoreMe').textContent = 0; $('kScoreAi').textContent = 0;
     this.nextTurn();
   },
-  close(){ Tension.stop(); this.voiceQ = []; try{ stopSpeech() }catch{} $('kFeed').innerHTML = ''; $('kMP').hidden = true; $('kick').hidden = true; this.busy = false; clearInterval(this.hold); this.hold = null; $('kGauge').style.width = '0'; const e = $('kick').querySelector('.kend'); if(e) e.remove() },
+  close(){ Tension.stop(); Anthem.stop(); this.voiceQ = []; try{ stopSpeech() }catch{} $('kFeed').innerHTML = ''; $('kMP').hidden = true; $('kick').hidden = true; this.busy = false; clearInterval(this.hold); this.hold = null; $('kGauge').style.width = '0'; const e = $('kick').querySelector('.kend'); if(e) e.remove() },
   msg(t){ $('kMsg').textContent = t },
   decisive(){   // 이번 킥으로 승부가 갈릴 수 있나? (마지막 킥, 서든데스, 매치 포인트)
     const total = this.pairs*2, left = total - this.turn - 1;   // 이번 킥 뒤에 남는 킥 수
