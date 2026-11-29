@@ -625,6 +625,7 @@ body.mode-d main{padding-left:max(8px,env(safe-area-inset-left,0px));padding-rig
       <label class="f">목소리
         <select id="sVoiceMode"><option value="auto">자동 (한국어는 태블릿 음성, 영어는 Claude 목소리)</option><option value="device">모두 태블릿 음성</option><option value="claude">모두 Claude 목소리 (claude.ai에서만)</option></select></label>
       <label class="f">한국어 음성 <select id="sVoiceKo"></select></label>
+      <label class="f">승부차기 해설 목소리 <select id="sVoiceCaster"></select></label>
       <label class="f">영어 음성 <select id="sVoiceEn"></select></label>
       <button class="btn" id="sVoiceTest" style="align-self:flex-end">🔊 들어 보기</button>
     </div>
@@ -1035,11 +1036,11 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.11.29 13:11';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.11.29 13:14';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
-const DEF_SETTINGS = { name:'', reads:2, rate:1, spacing:true, provider:'gemini', key:'', model:'', voiceMode:'auto', voiceKo:'', voiceEn:'' };
+const DEF_SETTINGS = { name:'', reads:2, rate:1, spacing:true, provider:'gemini', key:'', model:'', voiceMode:'auto', voiceKo:'', voiceEn:'', voiceCaster:'' };
 const SET = Object.assign({}, DEF_SETTINGS, LS.get('settings', {}));
 if(!SET.v2){ SET.v2 = 1; if(+SET.rate < 1) SET.rate = 1; LS.set('settings', SET) }
 function cred(){ return SET.key ? {provider:SET.provider, key:SET.key, model:SET.model} : (BUILTIN.key ? BUILTIN : null) }
@@ -1126,7 +1127,7 @@ async function fillVoices(){
   const vs = nativeTTS() ? await loadNativeVoices() : (('speechSynthesis' in window) ? speechSynthesis.getVoices() : []);
   const fill = (sel, l, cur) => { sel.innerHTML=''; const o = document.createElement('option'); o.value=''; o.textContent='자동 선택'; sel.appendChild(o);
     for(const v of vs.filter(v => v.lang.toLowerCase().startsWith(l))){ const op = document.createElement('option'); op.value=v.name; op.textContent = `${v.name} (${v.lang})`; sel.appendChild(op) } sel.value = cur || '' };
-  fill($('sVoiceKo'), 'ko', SET.voiceKo); fill($('sVoiceEn'), 'en', SET.voiceEn);
+  fill($('sVoiceKo'), 'ko', SET.voiceKo); fill($('sVoiceEn'), 'en', SET.voiceEn); fill($('sVoiceCaster'), 'ko', SET.voiceCaster); { const o = $('sVoiceCaster').options[0]; if(o) o.textContent = '자동 선택 (남성 목소리 우선)' }
 }
 if('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', () => { if(!$('settings').hidden) fillVoices().catch(()=>{}) });
 $('sVoiceTest').onclick = async () => { const keep = {m:SET.voiceMode, k:SET.voiceKo, e:SET.voiceEn, r:SET.rate}; SET.voiceMode=$('sVoiceMode').value; SET.voiceKo=$('sVoiceKo').value; SET.voiceEn=$('sVoiceEn').value; SET.rate=+$('sRate').value||1;
@@ -1145,7 +1146,7 @@ $('sClose').onclick = () => { $('settings').hidden = true };
 $('sSave').onclick = () => {
   SET.name = $('sName').value.trim(); SET.reads = +$('sReads').value || 2; SET.rate = +$('sRate').value || 0.9; SET.spacing = $('sSpacing').checked;
   SET.provider = $('sProvider').value; SET.key = $('sKey').value.trim(); SET.model = $('sModel').value.trim();
-  SET.voiceMode = $('sVoiceMode').value; SET.voiceKo = $('sVoiceKo').value; SET.voiceEn = $('sVoiceEn').value;
+  SET.voiceMode = $('sVoiceMode').value; SET.voiceKo = $('sVoiceKo').value; SET.voiceEn = $('sVoiceEn').value; SET.voiceCaster = $('sVoiceCaster').value;
   LS.set('settings', SET); $('settings').hidden = true; AI.detect(); updateBrand(); toast('저장했어요.');
 };
 
@@ -1303,6 +1304,13 @@ function pickNativeVoice(lang){
   if(l==='en'){ const us = pool.filter(v => /en-us/i.test(v.lang)); const p2 = us.length ? us : pool; return p2.find(v => /x-(iom|iol|tpd)/i.test(v.name)) || p2.find(v => /male/i.test(v.name) && !/female/i.test(v.name)) || p2[0] }
   return pool.find(v => /x-/i.test(v.name)) || pool[0];
 }
+function casterVoiceName(){   // 해설자 목소리: 설정값 > 남성으로 보이는 한국어 음성 > 기본
+  if(SET.voiceCaster) return SET.voiceCaster;
+  const vs = nativeTTS() ? (nativeVoices||[]) : (('speechSynthesis' in window) ? speechSynthesis.getVoices() : []);
+  const ko = vs.filter(v => (v.lang||'').toLowerCase().startsWith('ko')); if(!ko.length) return '';
+  const score = v => { const n = v.name||''; let sc = 0; if(/male/i.test(n) && !/female/i.test(n)) sc += 10; if(/남성|남자|man/i.test(n)) sc += 10; if(/SMTm/i.test(n)) sc += 9; if(/x-ko[bd]|kod|kob/i.test(n)) sc += 4; if(/female|여성|SMTf|x-ism|x-koc/i.test(n)) sc -= 5; return sc };
+  const best = ko.slice().sort((a,b) => score(b) - score(a))[0]; return score(best) > 0 ? best.name : '';
+}
 function stopSpeech(){ try{ window.speechSynthesis?.cancel() }catch{} try{ ttsFn?.stop?.() }catch{} try{ nativeTTS()?.stop?.() }catch{} }
 function hasDeviceVoice(l){ try{ if(nativeTTS()) return true; return ('speechSynthesis' in window) && speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith(l)) }catch{ return false } }
 // Korean: the tablet's own Korean voice sounds native; Claude's voice reads Korean with an accent. English: Claude's voice is the natural one.
@@ -1329,14 +1337,14 @@ async function speakSeq(items, onLine){
     }catch(e){ if(e?.code==='stopped') return; /* refused whole: fall through to the device voice */ }
     finally{ lineHandler = null }
   }
-  for(const it of items){ if(onLine) onLine(it.id); if(useClaudeVoice(it.lang)){ try{ await ttsFn.speak(it.text, {voice: CLAUDE_VOICE, language: it.lang.slice(0,2), rate: it.rate}); continue }catch{} } await deviceSpeak(it.text, it.lang, it.rate) }
+  for(const it of items){ if(onLine) onLine(it.id); if(useClaudeVoice(it.lang)){ try{ await ttsFn.speak(it.text, {voice: CLAUDE_VOICE, language: it.lang.slice(0,2), rate: it.rate}); continue }catch{} } await deviceSpeak(it.text, it.lang, it.rate, it) }
 }
-function deviceSpeak(text, lang, rate){
+function deviceSpeak(text, lang, rate, o={}){
   return new Promise(async res => {
     const n = nativeTTS();
     if(n){   // 안드로이드 앱: 기기 TTS 엔진으로 직접 읽기 (WebView에는 웹 음성 API가 없음)
-      await loadNativeVoices(); const v = pickNativeVoice(lang); lastVoice[lang.slice(0,2)] = v ? v.name : '기기 기본 음성';
-      const opt = { text, lang, rate: Math.max(0.5, Math.min(2, rate)), pitch: 1, volume: 1, category: 'ambient' };
+      await loadNativeVoices(); const v = (o.voice && (nativeVoices||[]).find(x => x.name === o.voice)) || pickNativeVoice(lang); lastVoice[lang.slice(0,2)] = v ? v.name : '기기 기본 음성';
+      const opt = { text, lang, rate: Math.max(0.5, Math.min(2, rate)), pitch: o.pitch || 1, volume: 1, category: 'ambient' };
       lastTtsErr = '';
       try{ await n.speak(v ? Object.assign({voice: v.index}, opt) : opt) }
       catch(e){ try{ await n.speak(opt) }catch(e2){ lastTtsErr = String(e2?.message || e2); console.warn('native tts', e2); toast('음성 재생 실패: ' + lastTtsErr, 4000) } }
@@ -1344,7 +1352,7 @@ function deviceSpeak(text, lang, rate){
     }
     if('speechSynthesis' in window){
       const go = () => {
-        const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate; const v = pickVoice(lang); if(v) u.voice = v;
+        const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate; if(o.pitch) u.pitch = o.pitch; const v = (o.voice && speechSynthesis.getVoices().find(x => x.name === o.voice)) || pickVoice(lang); if(v) u.voice = v;
         lastVoice[lang.slice(0,2)] = v ? `${v.name} (${v.lang})` : '기기 기본 음성';
         let done=false; const fin = () => { if(!done){ done=true; res() } };
         u.onend = fin; u.onerror = fin; setTimeout(fin, 2000 + text.length*450);
@@ -2599,7 +2607,7 @@ const Kick = {
   voiceQ:[], voiceBusy:false,
   async voice(text){   // 해설은 끊지 않고 순서대로 (최근 2개까지만 쌓아요)
     this.voiceQ.push(text); if(this.voiceQ.length > 2) this.voiceQ.splice(0, this.voiceQ.length - 2); if(this.voiceBusy) return; this.voiceBusy = true;
-    while(this.voiceQ.length && !$('kick').hidden){ const t = this.voiceQ.shift(); const est = 350 + t.replace(/\s/g,'').length * 115; const t0 = Date.now(); try{ await speak(t, 'ko-KR', 1.05) }catch{} const left = est - (Date.now() - t0); if(left > 0) await wait(left); await wait(200) }   // 기기가 일찍 끝났다고 해도 말이 끝날 시간만큼 기다려요
+    while(this.voiceQ.length && !$('kick').hidden){ const t = this.voiceQ.shift(); const est = 350 + t.replace(/\s/g,'').length * 115; const t0 = Date.now(); try{ await speakSeq([{ text:t, lang:'ko-KR', rate:1.0, voice: casterVoiceName(), pitch:0.86 }]) }catch{} const left = est - (Date.now() - t0); if(left > 0) await wait(left); await wait(200) }   // 기기가 일찍 끝났다고 해도 말이 끝날 시간만큼 기다려요
     this.voiceBusy = false; },
   setType(t){ this.type = t; document.querySelectorAll('#kTypes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t===t)); if(!this.keeping) this.msg(`${this.TYPES[t].name}: ${this.TYPES[t].tip}`) },
   drawField(){
@@ -2617,7 +2625,7 @@ const Kick = {
       <g id="gk" transform="translate(500,268)"><g transform="scale(1.65) translate(0,-8)">${keeper}</g></g>
       <g id="kicker" transform="translate(432,520)">${kicker}</g>
       <g id="kTargets">${this.COLS.map((x,ci) => this.ROWS.map((y,ri) => `<g class="tgt" data-c="${ci}" data-r="${ri}"><circle cx="${x}" cy="${y}" r="16" fill="rgba(255,255,255,.55)" stroke="rgba(0,0,0,.25)" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="#1b2238"/></g>`).join('')).join('')}</g>
-      <g id="kBall" transform="translate(500,540)"><g id="ballStatic">${ballSVG(19)}</g><g id="ballSpin" opacity="0"><circle r="19" fill="#f3f5f8" stroke="#2b3445" stroke-width="1.2"/><g fill="none" stroke="#9aa3b2" stroke-width="2.2" opacity=".7"><circle r="14"/><circle r="9"/><circle r="4.5"/></g><g fill="none" stroke="#2b3445" stroke-width="1.6" opacity=".35"><circle r="16.5"/><circle r="11.5"/><circle r="6.8"/></g><ellipse cx="-6" cy="-8" rx="5" ry="3" fill="#fff" opacity=".6" transform="rotate(-30 -6 -8)"/></g></g>`;
+      <g id="kBall" transform="translate(500,540)"><g id="ballStatic">${ballSVG(24)}</g><g id="ballSpin" opacity="0"><circle r="24" fill="#f3f5f8" stroke="#2b3445" stroke-width="1.4"/><g fill="none" stroke="#9aa3b2" stroke-width="2.6" opacity=".7"><circle r="17.5"/><circle r="11.5"/><circle r="5.5"/></g><g fill="none" stroke="#2b3445" stroke-width="1.8" opacity=".35"><circle r="21"/><circle r="14.5"/><circle r="8.5"/></g><ellipse cx="-7.5" cy="-10" rx="6" ry="3.6" fill="#fff" opacity=".6" transform="rotate(-30 -7.5 -10)"/></g></g>`;
     $('kField').querySelectorAll('.tgt').forEach(t => t.onclick = () => { if(this.busy) return; $('kField').querySelectorAll('.tgt').forEach(o => o.classList.remove('on')); t.classList.add('on'); this.target = { c:+t.dataset.c, r:+t.dataset.r };
       this.msg(this.keeping ? '좋아요! 🧤 막기! 버튼을 누르면 AI가 슛을 해요. 세준이는 고른 쪽으로 몸을 날려요.' : '좋아요! 이제 ⚽ 버튼을 꾹 눌러 세기를 맞추고 떼면 슛!') });
   },
