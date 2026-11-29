@@ -1028,7 +1028,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.11.29 12:53';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.11.29 13:00';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -2445,20 +2445,23 @@ function playerSVG(o){
   const label = o.name ? `<text x="0" y="-72" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="3" paint-order="stroke">${String(o.name).replace(/</g,'&lt;')}</text>` : '';
   return `<defs><clipPath id="kshirt"><path d="M-13,-22 C-13,-27 -8,-29 -5.5,-27 C-3,-24.5 3,-24.5 5.5,-27 C8,-29 13,-27 13,-22 L14.5,10 L-14.5,10 Z"/></clipPath></defs><ellipse cx="0" cy="44" rx="30" ry="8" fill="rgba(0,0,0,.25)"/>${legs}${neck}${shirt}${pat}${num}${crest}${shorts}${sleeves}${head}${label}`;
 }
-const COMMENT = {   // 해설자 톤 (N = 아이 이름)
-  kickStart: ['자, N 선수가 공 앞에 섭니다. 골키퍼와의 눈치 싸움이 시작됐습니다!', 'N 선수, 깊게 숨을 고릅니다. 어디로 찰까요?', '관중들의 함성 속에, N 선수의 킥입니다!', 'N 선수, 자신감 넘치는 표정입니다. 자, 갑니다!'],
-  keepStart: ['이번엔 N 골키퍼! 골문을 든든하게 지킵니다!', 'N 골키퍼, 양팔을 활짝 벌립니다. 집중, 집중!', 'AI 키커가 다가옵니다. N 골키퍼, 공에서 눈을 떼지 않습니다!', 'N 골키퍼의 차례! 어느 쪽으로 몸을 날릴까요?'],
-  goal: ['골! 골! 골입니다! N 선수, 골키퍼가 손도 못 댔습니다!', '들어갔습니다! N 선수의 완벽한 슛! 골망이 출렁입니다!', '골망을 가릅니다! N 선수, 정말 대단합니다!', '골! 골키퍼가 반대로 몸을 날렸습니다! N 선수의 멋진 골!'],
-  blocked: ['아, 막혔습니다! 골키퍼가 방향을 읽었네요. 하지만 N 선수, 아직 기회는 있습니다!', '골키퍼 선방! N 선수, 다음 슛을 기대해 봅니다!', '아깝습니다! 골키퍼 손끝에 걸렸어요. N 선수, 고개 들어요!'],
-  over: ['아, 골대 위로 넘어갑니다! N 선수, 힘이 조금 넘쳤습니다. 괜찮아요, 다음에!', '하늘로 날아갑니다! 너무 세게 찼네요. N 선수, 다음엔 살짝만!'],
-  wide: ['옆으로 살짝 빗나갑니다! 아쉽지만 N 선수 표정은 여전히 밝습니다!', '골대 옆으로! 아, 아깝습니다! N 선수, 다음 슛에서 만회합시다!'],
-  save: ['막았습니다! N 골키퍼의 슈퍼 세이브!', '환상적인 선방! N 골키퍼가 방향을 정확히 읽었습니다!', '잡았습니다! N 골키퍼, 오늘 컨디션 최고입니다!', '막아냈습니다! 관중들이 N 골키퍼의 이름을 외칩니다!'],
-  conceded: ['아, 반대쪽입니다. AI의 골. 하지만 N 골키퍼, 고개 들어요! 다음에 막으면 됩니다!', '실점입니다. 괜찮아요, N 선수의 공격이 남아 있습니다!', 'AI가 구석을 찔렀습니다. N 골키퍼, 아쉽지만 다음 기회가 있습니다!'],
-  aiMiss: ['AI 키커, 골대 밖으로! N 선수에게 행운이 따릅니다!', '하늘로 날아갔습니다! AI의 실수! N 골키퍼가 웃습니다!'],
-  win: ['경기 종료! N 선수의 승리입니다! 오늘의 영웅, N!', '이겼습니다! N 선수, 두 팔을 번쩍 듭니다! 관중들의 기립 박수!'],
-  draw: ['경기 종료, 무승부! N 선수, 끝까지 멋진 경기였습니다!'],
-  lose: ['아쉽게 졌지만 N 선수, 끝까지 멋진 경기였습니다! 다음엔 꼭 이깁시다!', '오늘은 AI가 웃었습니다. 하지만 N 선수의 투지, 정말 훌륭했습니다!'],
-  sudden: ['동점! 서든데스로 갑니다! 긴장감이 최고조입니다!'],
+const COMMENT = {   // 해설자 톤 (N = 아이 이름) — 실제 중계처럼 자연스럽게
+  kickStart: ['자, 이제 N 선수가 공을 내려놓습니다. 골키퍼와 눈이 마주치는데요, 어디를 노릴까요.', 'N 선수, 크게 한 번 숨을 고릅니다. 관중석도 조용해지네요.', 'N 선수가 도움닫기 거리를 잽니다. 자, 집중하는 순간입니다.', '이번 키커는 N 선수. 표정이 아주 여유로워요, 좋은 징조입니다.'],
+  kickMP: ['매치 포인트입니다. 이 한 번에 승부가 걸렸어요. N 선수, 천천히 숨을 고릅니다.', '모든 시선이 N 선수에게 쏠립니다. 여기서 넣으면 끝납니다.'],
+  keepStart: ['이번에는 N 선수가 골문을 지킵니다. 장갑을 한 번 고쳐 끼네요.', 'AI 키커가 공을 놓습니다. N 골키퍼, 양팔을 벌리고 중앙에 섰어요.', 'N 골키퍼, 상대의 눈을 읽어 보려는 듯 가만히 응시합니다.', '자, 수비 차례입니다. N 골키퍼가 골라인 위에서 가볍게 몸을 풀어요.'],
+  keepMP: ['여기서 막으면 승부가 끝납니다. N 골키퍼, 숨소리까지 들릴 듯한 긴장감이에요.', '매치 포인트 상황. 관중들이 일어섰습니다. N 골키퍼, 집중합니다.'],
+  goal: ['골입니다! N 선수, 골키퍼가 손도 대지 못했어요!', '들어갔어요! 아주 침착했습니다, N 선수.', '네, 골! 골키퍼는 반대로 몸을 던졌고, N 선수의 슛은 정확하게 들어갔습니다.', '완벽합니다. 이런 순간에 저렇게 차다니요. N 선수, 대단해요.'],
+  blocked: ['아, 막혔습니다. 골키퍼가 끝까지 기다렸다가 몸을 던졌네요. N 선수, 아쉽지만 다음 기회가 있습니다.', '골키퍼 선방이에요. 방향을 정확히 읽었습니다. N 선수, 고개 들어도 됩니다. 좋은 슛이었어요.', '아깝습니다. 골키퍼 손끝에 걸렸어요. 다음 슛을 기대해 보죠.'],
+  over: ['아, 넘어갑니다. 힘이 조금 들어갔어요. N 선수, 다음엔 살짝만 눌러 차면 됩니다.', '크로스바 위로요. 아깝네요. 괜찮습니다, 경기는 아직 깁니다.'],
+  wide: ['옆으로 벗어났습니다. 정말 아깝네요. N 선수 표정은 괜찮아 보입니다.', '골대를 살짝 비켜 갔어요. 다음 슛에서 만회하면 됩니다.'],
+  save: ['막았습니다! N 골키퍼, 방향을 정확히 읽었어요!', '선방이에요! 손끝으로 쳐냈습니다. 관중석이 들썩이네요.', '네, 잡았습니다. N 골키퍼, 오늘 감이 아주 좋습니다.', '세이브! N 골키퍼가 몸을 날렸고, 공은 품에 안겼습니다.'],
+  conceded: ['아, 반대쪽이었어요. AI의 골입니다. 괜찮습니다, N 골키퍼. 다음엔 방향을 잘 읽어 보죠.', '실점입니다. 하지만 아직 N 선수의 공격 기회가 남아 있어요.', 'AI가 구석을 정확히 찔렀네요. N 골키퍼로서는 어쩔 수 없는 슛이었습니다.'],
+  aiMiss: ['AI 키커, 골대 밖으로 보냅니다! N 선수에게는 행운이네요.', '아, 하늘로 띄워 버렸어요. AI의 실수입니다.'],
+  win: ['경기 끝! N 선수가 승부차기 대결에서 승리합니다! 오늘의 주인공이에요.', 'N 선수, 두 팔을 번쩍 들어 올립니다. 정말 멋진 승부였습니다.'],
+  draw: ['경기 종료, 승부를 가리지 못했습니다. 그래도 N 선수, 끝까지 잘 싸웠어요.'],
+  lose: ['아쉽게도 오늘은 AI가 이겼습니다. 하지만 N 선수, 끝까지 포기하지 않았어요. 다음엔 꼭 이깁시다.', '오늘은 AI의 날이었네요. N 선수의 투지만큼은 최고였습니다.'],
+  sudden: ['동점이에요. 서든데스로 들어갑니다. 한 번의 실수가 승부를 가릅니다.'],
+  sns: ['지금 SNS가 난리가 났습니다!', 'SNS 반응이 폭발적이에요!', '온라인에서도 난리가 났네요!'],
 };
 /* 긴장되는 순간의 심장 박동 사운드 (결과가 나올 때까지) */
 const Tension = {
@@ -2494,7 +2497,7 @@ function ballSVG(r=19){   // 공인구 느낌: 음영 + 오각형 패널 + 솔�
 const Kick = {
   plays: LS.get('kickPlays', 0), pendingOpen:false, style: (() => { const st = Object.assign({ kit:'kor', hair:'dandy', hairColor:'#4e342e', boots:'merc' }, LS.get('kickStyle', {})); if(!BOOTS.find(b => b.id === st.boots)) st.boots = 'merc'; const mig = { short:'dandy', bowl:'curtain', spiky:'spiky', curly:'curls' }; if(mig[st.hair]) st.hair = mig[st.hair]; if(!HAIRS[st.hair]) st.hair = 'dandy'; return st })(),
   turn:0, me:0, ai:0, type:'inside', target:null, busy:false, hold:null, power:0, plan:null, keeping:false, pairs:5,
-  GOAL:{x:150, y:85, w:700, h:255}, COLS:[192,500,808], ROWS:[118,222,318],   // 큰 골대, 조준점은 기둥·크로스바 바로 안쪽 + 골키퍼 가슴·발밑
+  GOAL:{x:100, y:60, w:800, h:290}, COLS:[145,500,855], ROWS:[96,212,326],   // 아주 큰 골대, 조준점은 기둥·크로스바 바로 안쪽 + 골키퍼 가슴·발밑
   TYPES:{
     inside:  { name:'인사이드킥', tip:'안으로 감겨 들어가는 회전 슛. 정확해요. 세기는 초록 구간이 딱 좋아요!', dev:0.05, dur:850, arc:40 },
     cannon:  { name:'무회전 캐논슛', tip:'회전 없이 아주 빠르고 세게! 솟았다가 뚝 떨어져요. 아주 가끔(5%) 벗어나요. 빨간 구간이면 골대 밖으로!', dev:0.07, dur:420, arc:20 },
@@ -2524,7 +2527,7 @@ const Kick = {
     $('kCustom').hidden = true; $('kPlay').hidden = false; $('kScoreMe').textContent = 0; $('kScoreAi').textContent = 0;
     this.nextTurn();
   },
-  close(){ Tension.stop(); $('kFeed').innerHTML = ''; $('kMP').hidden = true; $('kick').hidden = true; this.busy = false; clearInterval(this.hold); this.hold = null; $('kGauge').style.width = '0'; const e = $('kick').querySelector('.kend'); if(e) e.remove() },
+  close(){ Tension.stop(); this.voiceQ = []; try{ stopSpeech() }catch{} $('kFeed').innerHTML = ''; $('kMP').hidden = true; $('kick').hidden = true; this.busy = false; clearInterval(this.hold); this.hold = null; $('kGauge').style.width = '0'; const e = $('kick').querySelector('.kend'); if(e) e.remove() },
   msg(t){ $('kMsg').textContent = t },
   decisive(){   // 이번 킥으로 승부가 갈릴 수 있나? (마지막 킥, 서든데스, 매치 포인트)
     const total = this.pairs*2, left = total - this.turn - 1;   // 이번 킥 뒤에 남는 킥 수
@@ -2543,9 +2546,14 @@ const Kick = {
       d.innerHTML = `<div class="ph"><span class="av">${av}</span><div><div class="nm">${name.replace(/N/g, nm)}</div><div class="hd">${hd.replace(/N/g, nm.replace(/\s/g,'')).toLowerCase()} · ${pick(['방금 전','1분 전','지금'])}</div></div></div><div>${txt}</div><div class="pf"><span>❤️ ${likes}</span><span>💬 ${cm}</span><span>🔁 ${Math.floor(Math.random()*300)+20}</span></div>`;
       host.appendChild(d); setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 450) }, 5200 + i*300) }, 900 + i*750) }
     setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 450) }, 5200 + n*300);
-    try{ if(Math.random() < 0.6){ setTimeout(() => speak('지금 SNS가 난리가 났습니다!', 'ko-KR', 1.05), 600) } }catch{}
+    if(Math.random() < 0.6) this.voice(pick(COMMENT.sns));
   },
-  say(kind, extra){ const nm = (SET.name||'세준').trim(); const line = pick(COMMENT[kind]).replace(/N/g, nm); this.msg(line + (extra ? '  ' + extra : '')); try{ stopSpeech(); speak(line, 'ko-KR', 1.05) }catch{} },
+  say(kind, extra){ const nm = (SET.name||'세준').trim(); const line = pick(COMMENT[kind]).replace(/N/g, nm); this.msg(line + (extra ? '  ' + extra : '')); this.voice(line) },
+  voiceQ:[], voiceBusy:false,
+  async voice(text){   // 해설은 끊지 않고 순서대로 (최근 2개까지만 쌓아요)
+    this.voiceQ.push(text); if(this.voiceQ.length > 2) this.voiceQ.splice(0, this.voiceQ.length - 2); if(this.voiceBusy) return; this.voiceBusy = true;
+    while(this.voiceQ.length && !$('kick').hidden){ const t = this.voiceQ.shift(); try{ await speak(t, 'ko-KR', 1.05) }catch{} await wait(150) }
+    this.voiceBusy = false; },
   setType(t){ this.type = t; document.querySelectorAll('#kTypes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t===t)); if(!this.keeping) this.msg(`${this.TYPES[t].name}: ${this.TYPES[t].tip}`) },
   drawField(){
     const g = this.GOAL, st = this.style, nm = (SET.name||'세준').trim(), keeping = this.keeping;
@@ -2556,11 +2564,11 @@ const Kick = {
         <pattern id="knet" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0,0 L18,18 M18,0 L0,18" stroke="rgba(255,255,255,.45)" stroke-width="1"/></pattern></defs>
       <rect width="1000" height="620" fill="url(#kgrass)"/>
       ${[0,1,2,3,4,5].map(i => `<rect x="0" y="${i*100+20}" width="1000" height="50" fill="rgba(255,255,255,.05)"/>`).join('')}
-      <rect x="90" y="348" width="820" height="4" fill="rgba(255,255,255,.7)"/><circle cx="500" cy="540" r="5" fill="#fff" opacity=".8"/>
+      <rect x="40" y="358" width="920" height="4" fill="rgba(255,255,255,.7)"/><circle cx="500" cy="540" r="5" fill="#fff" opacity=".8"/>
       <rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" fill="url(#knet)"/>
       <path d="M${g.x},${g.y+g.h} V${g.y} H${g.x+g.w} V${g.y+g.h}" stroke="#fff" stroke-width="10" fill="none" stroke-linejoin="round"/>
       <g id="kTargets">${this.COLS.map((x,ci) => this.ROWS.map((y,ri) => `<g class="tgt" data-c="${ci}" data-r="${ri}"><circle cx="${x}" cy="${y}" r="16" fill="rgba(255,255,255,.55)" stroke="rgba(0,0,0,.25)" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="#1b2238"/></g>`).join('')).join('')}</g>
-      <g id="gk" transform="translate(500,262)"><g transform="scale(1.45) translate(0,-8)">${keeper}</g></g>
+      <g id="gk" transform="translate(500,268)"><g transform="scale(1.65) translate(0,-8)">${keeper}</g></g>
       <g id="kicker" transform="translate(432,520)">${kicker}</g>
       <g id="kBall" transform="translate(500,540)"><g id="ballStatic">${ballSVG(19)}</g><g id="ballSpin" opacity="0"><circle r="19" fill="#f3f5f8" stroke="#2b3445" stroke-width="1.2"/><g fill="none" stroke="#9aa3b2" stroke-width="2.2" opacity=".7"><circle r="14"/><circle r="9"/><circle r="4.5"/></g><g fill="none" stroke="#2b3445" stroke-width="1.6" opacity=".35"><circle r="16.5"/><circle r="11.5"/><circle r="6.8"/></g><ellipse cx="-6" cy="-8" rx="5" ry="3" fill="#fff" opacity=".6" transform="rotate(-30 -6 -8)"/></g></g>`;
     $('kField').querySelectorAll('.tgt').forEach(t => t.onclick = () => { if(this.busy) return; $('kField').querySelectorAll('.tgt').forEach(o => o.classList.remove('on')); t.classList.add('on'); this.target = { c:+t.dataset.c, r:+t.dataset.r };
@@ -2577,41 +2585,42 @@ const Kick = {
     if(this.keeping){ const corner = Math.random() < 0.55; const c = corner ? (Math.random()<.5?0:2) : (r < 0.3 ? 1 : (Math.random()<.5?0:2)); const rr = corner ? (Math.random()<.6?0:2) : Math.floor(Math.random()*3); this.plan = { c, r:rr, miss: Math.random() < 0.12, power: 0.5 + Math.random()*0.4 } }
     else { const c = r < 0.38 ? 0 : r < 0.76 ? 2 : 1; const rr = Math.random() < .45 ? 0 : Math.random() < .5 ? 1 : 2; this.plan = { c, r:rr, stayOnPanenka: Math.random() < 0.3 } }
     const dec = this.decisive(); $('kMP').hidden = !dec; Tension.stop(); if(dec){ setTimeout(() => Tension.start(), 300); if(Math.random() < 0.7) setTimeout(() => this.sns('matchpoint', 2), 1500) }
-    if(this.keeping) this.say('keepStart', '(점을 눌러 몸을 날릴 곳을 고르고 🧤 막기!)');
-    else { this.setType(this.type); this.say('kickStart', '(슛 종류 → 조준점 → ⚽ 꾹!)') }
+    if(this.keeping) this.say(dec ? 'keepMP' : 'keepStart', '(점을 눌러 몸을 날릴 곳을 고르고 🧤 막기!)');
+    else { this.setType(this.type); this.say(dec ? 'kickMP' : 'kickStart', '(슛 종류 → 조준점 → ⚽ 꾹!)') }
   },
   startHold(){ if(this.busy) return; if(!this.target){ this.msg(this.keeping ? '먼저 골대의 점을 눌러 어디로 몸을 날릴지 골라요!' : '먼저 골대의 점을 눌러 어디로 찰지 골라요!'); return }
     if(this.keeping){ this.keep(); return }
     clearInterval(this.hold); const t0 = performance.now(); this.hold = setInterval(() => { const el = (performance.now() - t0) / 1600; const ph = el % 2; this.power = ph <= 1 ? ph : 2 - ph; $('kGauge').style.width = Math.round(this.power*100) + '%' }, 30) },
   endHold(){ if(!this.hold) return; clearInterval(this.hold); this.hold = null; if(this.busy || !this.target || this.keeping) return; this.shoot(this.power) },
-  zoneOf(lx, ly){ return { c: lx < 383 ? 0 : lx < 617 ? 1 : 2, r: ly < 170 ? 0 : ly < 272 ? 1 : 2 } },
+  zoneOf(lx, ly){ return { c: lx < 367 ? 0 : lx < 633 ? 1 : 2, r: ly < 157 ? 0 : ly < 270 ? 1 : 2 } },
   inGoal(lx, ly){ const g = this.GOAL; return lx > g.x + 12 && lx < g.x + g.w - 12 && ly > g.y + 12 && ly < g.y + g.h + 20 },
   fly(lx, ly, type, power, done){
     const T = this.TYPES[type], ball = $('kBall'), sx = 500, sy = 540, t0 = performance.now(), dur = T.dur * (0.75 + 0.5*(1-power));
     const side = lx < 500 ? -1 : 1;   // 공이 가는 쪽
     // 인사이드: 바깥으로 나갔다가 안으로 감겨 들어옴(회전) · 아웃프런트: 안에서 바깥으로 역회전하며 휨 · 무회전: 회전 없이 솟았다 뚝 떨어짐 · 파넨카: 천천히 띄움
     const curve = type==='inside' ? -side*(55 + 40*power) : type==='outfront' ? side*(70 + 50*power) : 0;
-    const arcH = type==='cannon' ? 90 + 70*power : type==='panenka' ? T.arc + 80*power : T.arc;
+    const arcH = type==='cannon' ? 150 + 110*power : type==='panenka' ? T.arc + 80*power : T.arc;
     const spin = type==='inside' ? side*1800 : type==='outfront' ? -side*1800 : type==='panenka' ? -360 : 0;
     const spinning = type==='inside' || type==='outfront';
     $('ballStatic').setAttribute('opacity', spinning ? 0 : 1); $('ballSpin').setAttribute('opacity', spinning ? 1 : 0);
     $('kick').classList.add('swing'); setTimeout(() => $('kick').classList.remove('swing'), 260);
-    const step = now => { let t = Math.min(1, (now - t0)/dur); const e = type==='cannon' ? Math.pow(t, 0.85) : 1 - Math.pow(1-t, 1.6);
-      const yE = type==='cannon' ? Math.pow(t, 1.15) : e;   // 무회전: 끝에서 뚝 떨어지는 느낌
-      const x = sx + (lx - sx)*e + curve*Math.sin(Math.PI*e) + (type==='cannon' ? (Math.random()-.5)*10 : 0);
-      const y = sy + (ly - sy)*yE - arcH*Math.sin(Math.PI*e) + (type==='cannon' ? 40*Math.pow(t,3) - 40*t : 0), sc = 1 - 0.45*e;
+    const step = now => { let t = Math.min(1, (now - t0)/dur); const e = type==='cannon' ? Math.pow(t, 0.9) : 1 - Math.pow(1-t, 1.6);
+      // 무회전: 빠르게 솟구쳤다가(앞쪽 60%) 마지막에 뚝 떨어져요 — 높이 곡선의 꼭대기를 앞으로 당기고 내려오는 쪽을 가파르게
+      const lift = type==='cannon' ? arcH*Math.sin(Math.PI*Math.pow(t, 0.62)) : arcH*Math.sin(Math.PI*e);
+      const x = sx + (lx - sx)*e + curve*Math.sin(Math.PI*e) + (type==='cannon' ? (Math.random()-.5)*12 : 0);
+      const y = sy + (ly - sy)*e - lift, sc = 1 - 0.45*e;
       ball.setAttribute('transform', `translate(${x},${y}) scale(${sc}) rotate(${e*spin})`);
       if(t < 1) requestAnimationFrame(step); else { $('ballStatic').setAttribute('opacity', 1); $('ballSpin').setAttribute('opacity', 0); done() } };
     requestAnimationFrame(step);
   },
-  dive(c, r){ const gx = c===0 ? 230 : c===2 ? 770 : 500, gy = r===0 ? 195 : r===2 ? 300 : 262, rot = c===0 ? -70 : c===2 ? 70 : 0; setTimeout(() => $('gk').setAttribute('transform', `translate(${gx},${gy}) rotate(${rot})`), 120) },
+  dive(c, r){ const gx = c===0 ? 190 : c===2 ? 810 : 500, gy = r===0 ? 185 : r===2 ? 305 : 268, rot = c===0 ? -72 : c===2 ? 72 : 0; setTimeout(() => $('gk').setAttribute('transform', `translate(${gx},${gy}) rotate(${rot})`), 120) },
   shoot(power){   // 세준이가 차요
     this.busy = true; $('kShoot').disabled = true;
     const T = this.TYPES[this.type], g = this.GOAL, tc = this.target.c, tr = this.target.r, plan = this.plan;
     let dev = T.dev; if(this.type==='cannon') dev = 0.04 + 0.03*power; if(power < 0.3) dev += 0.05;   // 캐논슛: 흔들리지만 골대 안엔 거의 들어가요
     let lx = this.COLS[tc] + (Math.random()-.5)*2*dev*g.w, ly = this.ROWS[tr] + (Math.random()-.5)*2*dev*g.h;
     if(this.type==='outfront'){ const dir = tc===0 ? -1 : tc===2 ? 1 : (Math.random()<.5?-1:1); lx += dir*(18 + 40*power) }
-    if(this.type==='panenka'){ lx = 500 + (Math.random()-.5)*70; ly = 150 + (Math.random()-.5)*60; if(power > 0.75) ly = g.y - 40 - Math.random()*40 }
+    if(this.type==='panenka'){ lx = 500 + (Math.random()-.5)*80; ly = 130 + (Math.random()-.5)*70; if(power > 0.75) ly = g.y - 40 - Math.random()*40 }
     if(this.type==='cannon' && Math.random() < 0.05){ if(Math.random()<.5) ly = g.y - 30 - Math.random()*50; else lx = tc===0 ? g.x - 30 - Math.random()*40 : g.x + g.w + 30 + Math.random()*40 }   // 캐논슛은 5%만 골대 밖으로
     if(power > 0.86 && this.type !== 'panenka'){ if(Math.random() < (power-0.86)/0.14 * 0.9){ if(Math.random()<.5) ly = g.y - 30 - Math.random()*60; else lx = tc===0 ? g.x - 30 - Math.random()*40 : tc===2 ? g.x + g.w + 30 + Math.random()*40 : lx } }
     const inG = this.inGoal(lx, ly), z = this.zoneOf(lx, ly), weak = power < 0.3;
@@ -2653,7 +2662,7 @@ const Kick = {
       if(!done) return this.nextTurn();
       if(this.me === this.ai && this.pairs < 8){ this.pairs++; this.say('sudden'); toast('동점! 서든데스 ⚽', 2000); return setTimeout(() => this.nextTurn(), 1500) }
       this.finish();
-    }, 2600);
+    }, 3200);
   },
   finish(){
     const nm = nameCall(SET.name), win = this.me > this.ai, draw = this.me === this.ai;
