@@ -1028,7 +1028,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.11.29 13:00';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.11.29 13:01';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -2464,10 +2464,30 @@ const COMMENT = {   // 해설자 톤 (N = 아이 이름) — 실제 중계처럼
   sns: ['지금 SNS가 난리가 났습니다!', 'SNS 반응이 폭발적이에요!', '온라인에서도 난리가 났네요!'],
 };
 /* 긴장되는 순간의 심장 박동 사운드 (결과가 나올 때까지) */
-const Tension = {
-  on:false, timer:null, bpm:88, drone:null,
-  start(){ const ctx = audio(); if(!ctx || this.on) return; this.on = true; this.bpm = 88; try{ ctx.resume() }catch{}
-    const g = ctx.createGain(); g.gain.value = 0.0001; g.connect(ctx.destination); const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 55; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 220; o.connect(f); f.connect(g); o.start(); g.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + 1.2); this.drone = { o, g };
+const Tension = {   // 매치 포인트: 비장한 음악(저음 현악 반복 + 팀파니 박동) + 진동, 결과가 나올 때까지
+  on:false, timer:null, vib:null, bpm:92, nodes:[],
+  start(){ const ctx = audio(); if(!ctx || this.on) return; this.on = true; this.bpm = 92; try{ ctx.resume() }catch{}
+    const master = ctx.createGain(); master.gain.value = 0.0001; master.connect(ctx.destination); master.gain.exponentialRampToValueAtTime(0.9, ctx.currentTime + 0.8); this.master = master;
+    // 낮게 깔리는 현악 드론
+    const dg = ctx.createGain(); dg.gain.value = 0.045; const df = ctx.createBiquadFilter(); df.type = 'lowpass'; df.frequency.value = 260; dg.connect(master); df.connect(dg);
+    for(const f of [55, 55.3, 82.4]){ const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(df); o.start(); this.nodes.push(o) }
+    // 떨리는 고음(트레몰로) — 긴장감
+    const tg = ctx.createGain(); tg.gain.value = 0.012; tg.connect(master); const to = ctx.createOscillator(); to.type = 'triangle'; to.frequency.value = 659; to.connect(tg); to.start(); this.nodes.push(to);
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 7; const lg = ctx.createGain(); lg.gain.value = 0.01; lfo.connect(lg); lg.connect(tg.gain); lfo.start(); this.nodes.push(lfo);
+    // 단조 오스티나토(A2 C3 E3 G#2) + 팀파니 박동, 점점 빨라져요
+    const seq = [110, 130.8, 164.8, 103.8]; let i = 0;
+    const beat = () => { if(!this.on) return; const t = ctx.currentTime; const f = seq[i++ % seq.length];
+      const o = ctx.createOscillator(), g = ctx.createGain(), fl = ctx.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = 500; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42); o.connect(fl); fl.connect(g); g.connect(master); o.start(t); o.stop(t + 0.45);
+      if(i % 2 === 1){ this.thump(ctx, t, 0.5); this.thump(ctx, t + 0.16, 0.3) }
+      this.bpm = Math.min(170, this.bpm + 1.5); this.timer = setTimeout(beat, 60000 / this.bpm) };
+    beat();
+    // 진동: 두근, 두근 (지원되는 기기에서만)
+    try{ if(navigator.vibrate){ navigator.vibrate([120, 90, 120, 500]); this.vib = setInterval(() => { if(this.on) navigator.vibrate([120, 90, 120, 500]) }, 900) } }catch{}
+  },
+  thump(ctx, t, vol){ const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.3); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35); o.connect(g); g.connect(this.master || ctx.destination); o.start(t); o.stop(t + 0.38) },
+  stop(){ if(!this.on) return; this.on = false; clearTimeout(this.timer); clearInterval(this.vib); try{ navigator.vibrate && navigator.vibrate(0) }catch{}
+    const ctx = audio(); try{ if(this.master && ctx){ this.master.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4) } setTimeout(() => { for(const n of this.nodes){ try{ n.stop() }catch{} } this.nodes = [] }, 500) }catch{} },
+};
     const beat = () => { if(!this.on) return; const t = ctx.currentTime; this.thump(ctx, t, 0.22); this.thump(ctx, t + 0.18, 0.15); this.bpm = Math.min(150, this.bpm + 2); this.timer = setTimeout(beat, 60000 / this.bpm) };
     beat() },
   thump(ctx, t, vol){ const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.25); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3); o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.32) },
@@ -2644,6 +2664,7 @@ const Kick = {
   result(o){
     Tension.stop(); $('kMP').hidden = true;
     const res = $('kRes'); res.hidden = false; const nm = nameCall(SET.name);
+    try{ if(navigator.vibrate) navigator.vibrate(o.mine ? (o.inG && !o.saved ? [80,40,80,40,200] : [300]) : (o.saved || !o.inG ? [80,40,80,40,200] : [300])) }catch{}
     const kind = o.mine ? (!o.inG ? 'miss' : o.saved ? 'miss' : 'goal') : (!o.inG ? 'save' : o.saved ? 'save' : 'conceded');
     if(kind==='goal' || kind==='save' || Math.random() < 0.5) setTimeout(() => this.sns(kind), 1300);
     if(o.mine){
