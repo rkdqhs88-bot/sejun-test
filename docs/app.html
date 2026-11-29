@@ -103,7 +103,9 @@ main::-webkit-scrollbar{width:8px}main::-webkit-scrollbar-thumb{background:var(-
 .kick .shoot{min-height:64px;min-width:200px;font-size:20px;border-radius:18px;border:none;background:#ff7043;color:#fff;font-weight:700;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 6px 0 #bf360c}
 .kick .shoot:active{transform:translateY(3px);box-shadow:0 3px 0 #bf360c}
 .kick .shoot:disabled{opacity:.5;box-shadow:none}
-.kick .kres{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-family:var(--display);font-size:clamp(44px,9vw,90px);color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.35),0 0 30px rgba(255,255,255,.5);pointer-events:none;animation:kres .5s ease-out}
+.kick .kres{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:max-content;max-width:92%;text-align:center;font-family:var(--display);color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.35),0 0 30px rgba(255,255,255,.5);pointer-events:none;animation:kres .5s ease-out;white-space:nowrap}
+.kick .kres .ic{font-size:clamp(48px,9vw,96px);line-height:1}
+.kick .kres .tx{font-size:clamp(30px,6vw,64px);line-height:1.15;background:rgba(0,0,0,.28);border-radius:18px;padding:4px 22px}
 @keyframes kres{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
 .kick .tgt{cursor:pointer}
 .kick .tgt circle{transition:r .15s,fill .15s}
@@ -1036,7 +1038,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.11.29 13:14';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.11.29 13:15';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -2625,7 +2627,7 @@ const Kick = {
       <g id="gk" transform="translate(500,268)"><g transform="scale(1.65) translate(0,-8)">${keeper}</g></g>
       <g id="kicker" transform="translate(432,520)">${kicker}</g>
       <g id="kTargets">${this.COLS.map((x,ci) => this.ROWS.map((y,ri) => `<g class="tgt" data-c="${ci}" data-r="${ri}"><circle cx="${x}" cy="${y}" r="16" fill="rgba(255,255,255,.55)" stroke="rgba(0,0,0,.25)" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="#1b2238"/></g>`).join('')).join('')}</g>
-      <g id="kBall" transform="translate(500,540)"><g id="ballStatic">${ballSVG(24)}</g><g id="ballSpin" opacity="0"><circle r="24" fill="#f3f5f8" stroke="#2b3445" stroke-width="1.4"/><g fill="none" stroke="#9aa3b2" stroke-width="2.6" opacity=".7"><circle r="17.5"/><circle r="11.5"/><circle r="5.5"/></g><g fill="none" stroke="#2b3445" stroke-width="1.8" opacity=".35"><circle r="21"/><circle r="14.5"/><circle r="8.5"/></g><ellipse cx="-7.5" cy="-10" rx="6" ry="3.6" fill="#fff" opacity=".6" transform="rotate(-30 -7.5 -10)"/></g></g>`;
+      <g id="kBall" transform="translate(500,540)"><g id="ballStatic">${ballSVG(15)}</g><g id="ballSpin" opacity="0"><circle r="15" fill="#f3f5f8" stroke="#2b3445" stroke-width="1.1"/><g fill="none" stroke="#9aa3b2" stroke-width="1.8" opacity=".7"><circle r="11"/><circle r="7"/><circle r="3.5"/></g><g fill="none" stroke="#2b3445" stroke-width="1.3" opacity=".35"><circle r="13"/><circle r="9"/><circle r="5.3"/></g><ellipse cx="-5" cy="-6.5" rx="4" ry="2.4" fill="#fff" opacity=".6" transform="rotate(-30 -5 -6.5)"/></g></g>`;
     $('kField').querySelectorAll('.tgt').forEach(t => t.onclick = () => { if(this.busy) return; $('kField').querySelectorAll('.tgt').forEach(o => o.classList.remove('on')); t.classList.add('on'); this.target = { c:+t.dataset.c, r:+t.dataset.r };
       this.msg(this.keeping ? '좋아요! 🧤 막기! 버튼을 누르면 AI가 슛을 해요. 세준이는 고른 쪽으로 몸을 날려요.' : '좋아요! 이제 ⚽ 버튼을 꾹 눌러 세기를 맞추고 떼면 슛!') });
   },
@@ -2701,6 +2703,7 @@ const Kick = {
     const types = ['inside','inside','cannon','outfront'];
     this.fly(lx, ly, pick(types), plan.power, () => this.result({ inG, saved, over: ly < g.y, power: plan.power, mine:false }));
   },
+  showRes(ic, tx){ const res = $('kRes'); res.innerHTML = `<span class="ic">${ic}</span><span class="tx">${tx}</span>`; res.hidden = false },
   result(o){
     Tension.stop(); $('kMP').hidden = true;
     const res = $('kRes'); res.hidden = false; const nm = nameCall(SET.name);
@@ -2708,13 +2711,13 @@ const Kick = {
     const kind = o.mine ? (!o.inG ? 'miss' : o.saved ? 'miss' : 'goal') : (!o.inG ? 'save' : o.saved ? 'save' : 'conceded');
     if(kind==='goal' || kind==='save' || Math.random() < 0.5) setTimeout(() => this.sns(kind), 1300);
     if(o.mine){
-      if(!o.inG){ res.textContent = o.over ? '🙈 하늘로!' : '😅 골대 밖!'; chime(false); this.say(o.over ? 'over' : 'wide') }
-      else if(o.saved){ res.textContent = '🧤 막혔다!'; chime(false); this.say('blocked') }
-      else { res.textContent = '⚽ 골!!!'; this.me++; fanfare(); confettiStop = confetti(120, 1800); this.say('goal') }
+      if(!o.inG){ this.showRes(o.over ? '🙈' : '😅', o.over ? '하늘로 넘어갔어요' : '골대 밖!'); chime(false); this.say(o.over ? 'over' : 'wide') }
+      else if(o.saved){ this.showRes('🧤', '막혔다!'); chime(false); this.say('blocked') }
+      else { this.showRes('⚽', '골!!!'); this.me++; fanfare(); confettiStop = confetti(120, 1800); this.say('goal') }
     } else {
-      if(!o.inG){ res.textContent = '😂 AI가 골대 밖으로!'; chime(true); this.say('aiMiss') }
-      else if(o.saved){ res.textContent = `🧤 ${nm} 선방!!`; fanfare(); confettiStop = confetti(120, 1800); this.say('save') }
-      else { res.textContent = '😢 실점…'; this.ai++; chime(false); this.say('conceded') }
+      if(!o.inG){ this.showRes('😂', 'AI가 골대 밖으로!'); chime(true); this.say('aiMiss') }
+      else if(o.saved){ this.showRes('🧤', `${(SET.name||'세준').trim()} 선방!!`); fanfare(); confettiStop = confetti(120, 1800); this.say('save') }
+      else { this.showRes('😢', '실점…'); this.ai++; chime(false); this.say('conceded') }
     }
     $('kScoreMe').textContent = this.me; $('kScoreAi').textContent = this.ai;
     this.turn++;
