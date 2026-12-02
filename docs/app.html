@@ -371,6 +371,9 @@ body.mode-d main{padding-left:max(8px,env(safe-area-inset-left,0px));padding-rig
 /* playground */
 #mode-p-root{display:flex;flex-direction:column;height:100%;min-height:0}
 .playbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0 10px;flex:none}
+#pLockBtn.on{background:#ffe08a;border-color:#e0a800;color:#5a3d00;font-weight:800}
+body.playlock .bar,body.playlock .tools,body.playlock .playbar > :not(#pLockBtn){pointer-events:none;opacity:.45;filter:saturate(.4)}
+body.playlock .stale{display:none !important}
 .plvl{display:flex;flex-direction:column;line-height:1.2;min-width:150px}
 .plvl b{font-family:var(--display);font-size:24px;color:var(--accent)}
 .plvl span{font-size:12px;color:var(--muted)}
@@ -716,6 +719,7 @@ body.mode-d main{padding-left:max(8px,env(safe-area-inset-left,0px));padding-rig
       <button class="btn" id="pNext" title="다음 레벨">▶</button>
       <span class="grow" style="flex:1"></span>
       <span class="coinbadge">🪙 <b id="pCoins">0</b></span>
+      <button class="btn" id="pLockBtn" title="잠금 (풀 때 비밀번호)">🔓 잠금</button>
       <button class="btn primary big" id="pGacha">🎁 아이템 뽑기</button>
     </div>
     <div class="scene lv1" id="scene">
@@ -1045,7 +1049,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.11.29 13:24';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.12.02 21:49';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -1105,6 +1109,7 @@ function errCopy(e){
 
 /* ---------- navigation ---------- */
 function setMode(m){
+  if(window.__playLock && m !== 'p') return;   // 잠금 중엔 나의 바다에서 못 나가요
   S.mode = m;
   for(const k of ['h','v','d','s','p']){ $('mode-'+k).setAttribute('aria-selected', m===k); $('mode-'+k+'-root').hidden = m!==k }
   document.body.classList.toggle('mode-p', m==='p'); document.body.classList.toggle('mode-d', m==='d');
@@ -1151,7 +1156,7 @@ function loadSettingsUi(){
 }
 function modelHelp(){ $('sModelHelp').textContent = $('sProvider').value==='gemini' ? '기본 모델: gemini-3.5-flash-lite (빠름. 안 되면 자동으로 다른 3.5 flash 모델로 넘어가요. gemini-2.5는 새 키에서 안 되니 비워 두세요). 무료 등급은 하루 요청 수 제한이 있어요(시험 1회 = 보통 2~3번 요청). 키는 aistudio.google.com → Get API key 에서 만듭니다.' : '기본 모델: claude-opus-5-5 (console.anthropic.com에서 키 발급, 유료)' }
 $('sProvider').onchange = modelHelp;
-$('gearBtn').onclick = () => { const s = $('settings'); s.hidden = !s.hidden; if(!s.hidden){ loadSettingsUi(); s.scrollIntoView({behavior:'smooth'}) } };
+$('gearBtn').onclick = () => { if(window.__playLock) return; const s = $('settings'); s.hidden = !s.hidden; if(!s.hidden){ loadSettingsUi(); s.scrollIntoView({behavior:'smooth'}) } };
 $('sClose').onclick = () => { $('settings').hidden = true };
 $('sSave').onclick = () => {
   SET.name = $('sName').value.trim(); SET.reads = +$('sReads').value || 2; SET.rate = +$('sRate').value || 0.9; SET.spacing = $('sSpacing').checked;
@@ -3585,13 +3590,26 @@ ${nameCall(SET.name)}, 시험 한 번 보고 올까?`, `🪙 코인이 없어요
     sp.dart = { until: performance.now() + 750, dir: sp.dir || 1 }; if(!sp.air && sp.y > WATER_TOP[this.data.lv] + 1) this.bubbles(sp.x, sp.y, 7); },
   go(d){ const lv = this.data.lv + d; if(!POOLS[lv] || !this.unlocked(lv)) return; this.data.lv = lv; this.save(); this.render(); },
 };
+// 잠금 모드: 바다 화면(먹이·생물·주인공 터치)만 되고 나머지는 전부 먹통. 안드로이드 앱이면 화면 고정으로 홈·뒤로가기·최근앱도 막아요.
+const ShellLock = { get P(){ return window.Capacitor?.Plugins?.ShellLock }, on(){ try{ this.P?.lock?.() }catch{} }, off(){ try{ this.P?.unlock?.() }catch{} } };
+Play.locked = false;
+Play.setLock = function(on){
+  this.locked = !!on; window.__playLock = this.locked; document.body.classList.toggle('playlock', this.locked); LS.set('playLock', this.locked);
+  const b = $('pLockBtn'); b.textContent = this.locked ? '🔒 잠금 중' : '🔓 잠금'; b.classList.toggle('on', this.locked);
+  if(this.locked) ShellLock.on(); else ShellLock.off();
+};
+$('pLockBtn').onclick = () => {
+  if(!Play.locked){ Play.setLock(true); toast('잠겼어요! 먹이 주기와 생물·주인공 터치만 돼요. 풀려면 🔒 버튼을 눌러 비밀번호를 넣어요.', 4000); return }
+  const pw = prompt('잠금을 풀려면 비밀번호를 입력하세요'); if(pw === null) return; if(pw.trim() !== '1111'){ toast('비밀번호가 달라요.', 2500); return }
+  Play.setLock(false); toast('잠금을 풀었어요.', 2000);
+};
 $('pGacha').onclick = () => Play.pull();
 $('rvOk').onclick = () => Play.place();
 $('pPrev').onclick = () => Play.go(-1); $('pNext').onclick = () => Play.go(1);
 (() => { let sx = null, sy = null, t0 = 0; const sc = $('scene');
   sc.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; t0 = Date.now() });
   sc.addEventListener('pointerup', e => { if(sx==null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
-    if(Math.abs(dx) > 90 && Math.abs(dy) < 60){ Play.go(dx < 0 ? 1 : -1); return }
+    if(!Play.locked && Math.abs(dx) > 90 && Math.abs(dy) < 60){ Play.go(dx < 0 ? 1 : -1); return }
     if(Math.hypot(dx,dy) < 10 && Date.now()-t0 < 500){
       const r = sc.getBoundingClientRect(); const xp = (e.clientX-r.left)/r.width*100, yp = (e.clientY-r.top)/r.height*100;
       const hit = e.target && e.target.closest ? e.target.closest('.sp:not(.deco)') : null;
@@ -3609,6 +3627,7 @@ window.__play = Play;   // PC 확인용 (콘솔에서 __play.addCoins(5))
 /* ---------- boot ---------- */
 renderHistory('historyV'); renderHistory('historyD');
 updateCount(); renderPaper(); refreshButtons(); setMode('h');
+if(LS.get('playLock', false)){ setMode('p'); Play.setLock(true) }
 if(S.v.test) status($('makeStatus'), `만들어 둔 시험지가 있어요 (${allQ().length}문항).`);
 })();
 </script>
