@@ -1063,7 +1063,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.12.03 18:16';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.12.03 18:19';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -2703,7 +2703,6 @@ const Kick = {
     const spinning = type==='inside' || type==='outfront';
     $('ballStatic').setAttribute('opacity', spinning ? 0 : 1); $('ballSpin').setAttribute('opacity', spinning ? 1 : 0);
     $('kick').classList.add('swing'); setTimeout(() => $('kick').classList.remove('swing'), 520);
-    setTimeout(playKick, Math.max(0, IMPACT - 60));   // 임팩트 직전에 '차는 소리'
     const step = now => { if(now < t0){ requestAnimationFrame(step); return } let t = Math.min(1, (now - t0)/dur); const e = type==='cannon' ? Math.pow(t, 0.9) : 1 - Math.pow(1-t, 1.6);
       // 무회전: 빠르게 솟구쳤다가(앞쪽 60%) 마지막에 뚝 떨어져요 — 높이 곡선의 꼭대기를 앞으로 당기고 내려오는 쪽을 가파르게
       const lift = type==='cannon' ? arcH*Math.sin(Math.PI*Math.pow(t, 0.62)) : arcH*Math.sin(Math.PI*e);
@@ -2731,7 +2730,7 @@ const Kick = {
     const inG = this.inGoal(lx, ly), z = this.zoneOf(lx, ly), weak = power < 0.3;
     // AI 골키퍼는 미리 정한 대로 움직여요 (파넨카는 가끔 가만히 서서 잡아요)
     let gc = plan.c, gr = plan.r; if(this.type==='panenka' && plan.stayOnPanenka){ gc = 1; gr = 1 }
-    if(sweet){ [lx, ly] = aim(tc, tr, 0.015); if(this.type==='panenka'){ lx = 500; ly = 130 } const away = tc===1 ? (Math.random()<.5?0:2) : (tc===0 ? 2 : 0); gc = away; gr = Math.floor(Math.random()*3); this.msg('⭐ 퍼펙트 슛!') }
+    if(sweet){ [lx, ly] = aim(tc, tr, 0.015); if(this.type==='panenka'){ lx = 500; ly = 130 } const away = tc===1 ? (Math.random()<.5?0:2) : (tc===0 ? 2 : 0); gc = away; gr = Math.floor(Math.random()*3); this.msg('⭐ 퍼펙트 슛!'); setTimeout(playKick, 240) }   // 효과음은 퍼펙트 슛에만 (임팩트 직전)
     const saved = !sweet && inG && (this.type==='panenka' ? gc === 1 : plan.lazy ? (gc === z.c && gr === z.r) : (gc === z.c && (gr === z.r || z.r === 1 || weak)));   // 늦게 반응한 날은 정확히 자기 자리로 와야만 잡아요
     this.dive(gc, gr);
     this.fly(lx, ly, this.type, power, () => this.result({ inG, saved, over: ly < g.y, power, mine:true }));
@@ -2742,7 +2741,7 @@ const Kick = {
     let lx = this.COLS[plan.c] + (Math.random()-.5)*50, ly = this.ROWS[plan.r] + (Math.random()-.5)*40;
     if(plan.miss){ if(Math.random()<.5) ly = g.y - 30 - Math.random()*50; else lx = plan.c===0 ? g.x - 30 - Math.random()*40 : g.x + g.w + 30 + Math.random()*40 }
     const inG = this.inGoal(lx, ly), z = this.zoneOf(lx, ly);
-    const saved = inG && d.c === z.c && (d.r === z.r || z.r === 1 || d.r === 1 || Math.random() < 0.6);   // 방향만 맞히면 거의 막아요 (난이도 낮춤)
+    const saved = inG && d.c === z.c;   // 방향(열)만 맞히면 무조건 막아요 — AI에게 '못 막는 슛'은 없어요
     this.dive(d.c, d.r);
     const types = ['inside','inside','cannon','outfront'];
     this.fly(lx, ly, pick(types), plan.power, () => this.result({ inG, saved, over: ly < g.y, power: plan.power, mine:false }));
