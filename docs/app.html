@@ -372,8 +372,14 @@ body.mode-d main{padding-left:max(8px,env(safe-area-inset-left,0px));padding-rig
 #mode-p-root{display:flex;flex-direction:column;height:100%;min-height:0}
 .playbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0 10px;flex:none}
 #pLockBtn.on{background:#ffe08a;border-color:#e0a800;color:#5a3d00;font-weight:800}
-body.playlock .bar,body.playlock .tools,body.playlock .playbar > :not(#pLockBtn){pointer-events:none;opacity:.45;filter:saturate(.4)}
-body.playlock .stale{display:none !important}
+body.playlock .bar,body.playlock .tools,body.playlock .playbar{display:none !important}
+body.playlock main{padding:0 !important}
+body.playlock #scene{position:fixed;inset:0;border-radius:0;z-index:40;min-height:0;box-shadow:none}
+body.playlock .toast{z-index:70}
+#mmTop{position:fixed;left:0;right:0;top:0;height:76px;z-index:60;display:none}
+body.playlock #mmTop{display:block}
+#mmUnlock{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:61;font-size:19px;font-weight:800;padding:12px 22px;border-radius:999px;background:rgba(255,255,255,.94);color:#123;border:2px solid #7fb0d0;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#mmUnlock[hidden]{display:none}
 .plvl{display:flex;flex-direction:column;line-height:1.2;min-width:150px}
 .plvl b{font-family:var(--display);font-size:24px;color:var(--accent)}
 .plvl span{font-size:12px;color:var(--muted)}
@@ -719,9 +725,10 @@ body.playlock .stale{display:none !important}
       <button class="btn" id="pNext" title="다음 레벨">▶</button>
       <span class="grow" style="flex:1"></span>
       <span class="coinbadge">🪙 <b id="pCoins">0</b></span>
-      <button class="btn" id="pLockBtn" title="잠금 (풀 때 비밀번호)">🔓 잠금</button>
+      <button class="btn" id="pLockBtn" title="물멍 모드 (바다만 전체화면, 풀 때 비밀번호)">🌊 물멍 모드</button>
       <button class="btn primary big" id="pGacha">🎁 아이템 뽑기</button>
     </div>
+    <div id="mmTop"></div><button id="mmUnlock" hidden>🔓 잠금 해제</button>
     <div class="scene lv1" id="scene">
       <div class="scenebg" id="sceneBg"></div>
       <div class="rays"><i></i><i></i><i></i><i></i></div>
@@ -1049,7 +1056,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.12.02 21:49';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.12.03 12:55';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -3595,13 +3602,19 @@ const ShellLock = { get P(){ return window.Capacitor?.Plugins?.ShellLock }, on()
 Play.locked = false;
 Play.setLock = function(on){
   this.locked = !!on; window.__playLock = this.locked; document.body.classList.toggle('playlock', this.locked); LS.set('playLock', this.locked);
-  const b = $('pLockBtn'); b.textContent = this.locked ? '🔒 잠금 중' : '🔓 잠금'; b.classList.toggle('on', this.locked);
-  if(this.locked) ShellLock.on(); else ShellLock.off();
+  if(this.locked){ ShellLock.on(); try{ const r = document.documentElement.requestFullscreen?.({ navigationUI:'hide' }); r && r.catch(() => {}) }catch{} }
+  else { ShellLock.off(); try{ if(document.fullscreenElement){ const r = document.exitFullscreen(); r && r.catch(() => {}) } }catch{} $('mmUnlock').hidden = true }
+};
+let mmTimer = null;
+$('mmTop').addEventListener('pointerdown', e => { e.stopPropagation(); const u = $('mmUnlock'); u.hidden = false; clearTimeout(mmTimer); mmTimer = setTimeout(() => { u.hidden = true }, 4000) });
+$('mmUnlock').onclick = () => {
+  clearTimeout(mmTimer);
+  const pw = prompt('물멍 모드를 끝내려면 비밀번호를 입력하세요'); if(pw === null){ $('mmUnlock').hidden = true; return } if(pw.trim() !== '1111'){ toast('비밀번호가 달라요.', 2500); $('mmUnlock').hidden = true; return }
+  Play.setLock(false); toast('원래 화면으로 돌아왔어요.', 2000);
 };
 $('pLockBtn').onclick = () => {
-  if(!Play.locked){ Play.setLock(true); toast('잠겼어요! 먹이 주기와 생물·주인공 터치만 돼요. 풀려면 🔒 버튼을 눌러 비밀번호를 넣어요.', 4000); return }
-  const pw = prompt('잠금을 풀려면 비밀번호를 입력하세요'); if(pw === null) return; if(pw.trim() !== '1111'){ toast('비밀번호가 달라요.', 2500); return }
-  Play.setLock(false); toast('잠금을 풀었어요.', 2000);
+  if(!Play.locked){ Play.setLock(true); toast('🌊 물멍 모드! 바다만 보여요. 끝내려면 화면 맨 위를 살짝 눌러 🔓 잠금 해제를 누르세요.', 4500); return }
+  $('mmUnlock').click();
 };
 $('pGacha').onclick = () => Play.pull();
 $('rvOk').onclick = () => Play.place();
