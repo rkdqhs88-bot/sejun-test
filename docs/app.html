@@ -1063,7 +1063,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.12.03 13:21';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.12.03 18:09';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -2679,8 +2679,8 @@ const Kick = {
     const sb = $('kShoot'); sb.disabled = false; sb.textContent = this.keeping ? '🧤 막기!' : '⚽ 꾹 눌러서 슛!'; sb.classList.toggle('keepbtn', this.keeping);
     // AI는 세준이가 누르기 "전에" 미리 결정해요 (그래서 진짜 확률 게임!)
     const r = Math.random();
-    if(this.keeping){ const corner = Math.random() < 0.55; const c = corner ? (Math.random()<.5?0:2) : (r < 0.3 ? 1 : (Math.random()<.5?0:2)); const rr = corner ? (Math.random()<.6?0:2) : Math.floor(Math.random()*3); this.plan = { c, r:rr, miss: Math.random() < 0.12, power: 0.5 + Math.random()*0.4 } }
-    else { const c = r < 0.38 ? 0 : r < 0.76 ? 2 : 1; const rr = Math.random() < .45 ? 0 : Math.random() < .5 ? 1 : 2; this.plan = { c, r:rr, stayOnPanenka: Math.random() < 0.3 } }
+    if(this.keeping){ const corner = Math.random() < 0.55; const c = corner ? (Math.random()<.5?0:2) : (r < 0.3 ? 1 : (Math.random()<.5?0:2)); const rr = corner ? (Math.random()<.6?0:2) : Math.floor(Math.random()*3); this.plan = { c, r:rr, miss: Math.random() < 0.22, power: 0.5 + Math.random()*0.4 } }
+    else { const c = r < 0.38 ? 0 : r < 0.76 ? 2 : 1; const rr = Math.random() < .45 ? 0 : Math.random() < .5 ? 1 : 2; this.plan = { c, r:rr, stayOnPanenka: Math.random() < 0.25, lazy: Math.random() < 0.35 } }
     const dec = this.decisive(); $('kMP').hidden = !dec; Tension.stop(); if(dec){ setTimeout(() => Tension.start(), 300); if(Math.random() < 0.7) setTimeout(() => this.sns('matchpoint', 2), 1500) }
     if(this.keeping) this.say(dec ? 'keepMP' : 'keepStart', '(점을 눌러 몸을 날릴 곳을 고르고 🧤 막기!)');
     else { this.setType(this.type); this.say(dec ? 'kickMP' : 'kickStart', '(슛 종류 → 조준점 → ⚽ 꾹!)') }
@@ -2729,7 +2729,7 @@ const Kick = {
     const inG = this.inGoal(lx, ly), z = this.zoneOf(lx, ly), weak = power < 0.3;
     // AI 골키퍼는 미리 정한 대로 움직여요 (파넨카는 가끔 가만히 서서 잡아요)
     let gc = plan.c, gr = plan.r; if(this.type==='panenka' && plan.stayOnPanenka){ gc = 1; gr = 1 }
-    const saved = inG && (this.type==='panenka' ? gc === 1 : (gc === z.c && (gr === z.r || z.r === 1 || weak)));
+    const saved = inG && (this.type==='panenka' ? gc === 1 : plan.lazy ? (gc === z.c && gr === z.r) : (gc === z.c && (gr === z.r || z.r === 1 || weak)));   // 늦게 반응한 날은 정확히 자기 자리로 와야만 잡아요
     this.dive(gc, gr);
     this.fly(lx, ly, this.type, power, () => this.result({ inG, saved, over: ly < g.y, power, mine:true }));
   },
@@ -2739,7 +2739,7 @@ const Kick = {
     let lx = this.COLS[plan.c] + (Math.random()-.5)*50, ly = this.ROWS[plan.r] + (Math.random()-.5)*40;
     if(plan.miss){ if(Math.random()<.5) ly = g.y - 30 - Math.random()*50; else lx = plan.c===0 ? g.x - 30 - Math.random()*40 : g.x + g.w + 30 + Math.random()*40 }
     const inG = this.inGoal(lx, ly), z = this.zoneOf(lx, ly);
-    const saved = inG && d.c === z.c && (d.r === z.r || z.r === 1 || (d.r === 1 && Math.random() < 0.5));
+    const saved = inG && d.c === z.c && (d.r === z.r || z.r === 1 || d.r === 1 || Math.random() < 0.6);   // 방향만 맞히면 거의 막아요 (난이도 낮춤)
     this.dive(d.c, d.r);
     const types = ['inside','inside','cannon','outfront'];
     this.fly(lx, ly, pick(types), plan.power, () => this.result({ inG, saved, over: ly < g.y, power: plan.power, mine:false }));
