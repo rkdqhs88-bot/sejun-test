@@ -1080,7 +1080,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.12.03 18:32';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.12.03 18:35';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -2613,10 +2613,10 @@ const Kick = {
   turn:0, me:0, ai:0, type:'inside', target:null, busy:false, hold:null, power:0, plan:null, keeping:false, pairs:5,
   GOAL:{x:100, y:60, w:800, h:290}, COLS:[145,500,855], ROWS:[96,212,326],   // 아주 큰 골대, 조준점은 기둥·크로스바 바로 안쪽 + 골키퍼 가슴·발밑
   TYPES:{
-    inside:  { name:'인사이드킥', tip:'안으로 감겨 들어가는 회전 슛. 초록 구간에서 떼면 노린 곳으로 정확히!', dev:0.05, dur:900, arc:55 },
-    cannon:  { name:'무회전 캐논슛', tip:'회전 없이 아주 빠르고 세게! 솟았다가 뚝 떨어져요. 초록 구간이면 노린 곳으로, 빨강이면 반은 엉뚱한 곳으로!', dev:0.07, dur:340, arc:20 },
+    inside:  { name:'인사이드킥', tip:'오른쪽으로 나갔다가 왼쪽으로 감겨 들어가는 회전 슛. 초록 구간에서 떼면 노린 곳으로 정확히!', dev:0.05, dur:900, arc:55 },
+    cannon:  { name:'무회전 캐논슛', tip:'회전 없이 빨랫줄처럼 일직선으로 꽂히는 가장 빠르고 센 슛! 초록 구간이면 노린 곳으로, 빨강이면 반은 엉뚱한 곳으로!', dev:0.07, dur:300, arc:10 },
     panenka: { name:'파넨카킥', tip:'살살 띄워서 가운데로. 골키퍼가 먼저 옆으로 몸을 날리면 골! 가만히 있으면 잡혀요.', dev:0.04, dur:1650, arc:250 },
-    outfront:{ name:'아웃프런트킥', tip:'바깥쪽으로 역회전하며 휘어요. 노린 곳보다 조금 더 바깥으로 갈 수 있어요.', dev:0.09, dur:950, arc:70 },
+    outfront:{ name:'아웃프런트킥', tip:'왼쪽에서 오른쪽으로 꺾이며 감겨 나가는 역회전 슛. 노린 곳보다 조금 더 바깥으로 갈 수 있어요.', dev:0.09, dur:950, arc:70 },
   },
   grant(n=1){ this.plays += n; LS.set('kickPlays', this.plays); if(n===1) this.pendingOpen = true; renderHome() },
   open(){
@@ -2716,17 +2716,18 @@ const Kick = {
     const T = this.TYPES[type], ball = $('kBall'), sx = 500, sy = 540, t0 = performance.now() + IMPACT, dur = T.dur * (0.75 + 0.5*(1-power)) * (power < 0.3 ? 1.7 : 1);   // 약한 슛은 느릿느릿
     const side = lx < 500 ? -1 : 1;   // 공이 가는 쪽
     // 인사이드: 바깥으로 나갔다가 안으로 감겨 들어옴(회전) · 아웃프런트: 안에서 바깥으로 역회전하며 휨 · 무회전: 회전 없이 솟았다 뚝 떨어짐 · 파넨카: 천천히 띄움
-    const curve = type==='inside' ? -side*(90 + 60*power) : type==='outfront' ? side*(105 + 65*power) : 0;
-    const arcH = type==='cannon' ? 120 + 90*power : type==='panenka' ? T.arc + 110*power : T.arc;
-    const spin = type==='inside' ? side*2300 : type==='outfront' ? -side*2300 : type==='panenka' ? -300 : 0;
-    const bendOf = e => type==='inside' ? Math.sin(Math.PI*Math.pow(e, 1.55)) : type==='outfront' ? Math.sin(Math.PI*Math.pow(e, 0.72)) : 0;   // 휘는 타이밍이 달라요
-    const wobOf = t => type==='cannon' ? (Math.sin(t*23)*9 + Math.sin(t*41)*5)*(1 - 0.5*t) : type==='panenka' ? Math.sin(t*7)*7 : 0;   // 무회전 흔들림 · 파넨카 살랑
+    // 오른발 기준: 인사이드는 오른쪽으로 나갔다가 왼쪽으로 감겨 들어오고, 아웃프런트는 왼쪽에서 오른쪽으로 꺾여 감겨 나가요. 무회전은 휘지 않고 빨랫줄처럼 직선.
+    const curve = type==='inside' ? (110 + 60*power) : type==='outfront' ? -(120 + 70*power) : 0;
+    const arcH = type==='cannon' ? T.arc : type==='panenka' ? T.arc + 110*power : T.arc;
+    const spin = type==='inside' ? -2300 : type==='outfront' ? 2300 : type==='panenka' ? -300 : 0;
+    const bendOf = e => (type==='inside' || type==='outfront') ? Math.sin(Math.PI*Math.pow(e, 1.3)) : 0;   // 뒤로 갈수록 더 감겨요
+    const wobOf = t => type==='panenka' ? Math.sin(t*7)*7 : 0;   // 파넨카만 살랑
     const spinning = type==='inside' || type==='outfront';
     $('ballStatic').setAttribute('opacity', spinning ? 0 : 1); $('ballSpin').setAttribute('opacity', spinning ? 1 : 0);
     $('kick').classList.add('swing'); setTimeout(() => $('kick').classList.remove('swing'), 520);
     const fireG = $('kFire'); if(fireG) fireG.innerHTML = ''; ball.classList.toggle('fire', !!fire);
     const FIRE_C = ['#fff6b0','#ffe066','#ffb300','#ff7a00','#ff3d00'];
-    let px = sx, py = sy, halo = null;
+    let px = sx, py = sy, halo = null, lpx = sx, lpy = sy;
     const streak = (x1, y1, x2, y2, sc) => { for(const [w, col] of [[16*sc, '#ff6d00'], [7*sc, '#fff3a0']]){ const l = document.createElementNS('http://www.w3.org/2000/svg','line'); l.setAttribute('class','fl'); l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2); l.setAttribute('stroke', col); l.setAttribute('stroke-width', Math.max(2, w)); l.setAttribute('stroke-linecap','round'); l.addEventListener('animationend', () => l.remove()); fireG.appendChild(l) } };
     const spark = (x, y, dx, dy, r, life) => { const c = document.createElementNS('http://www.w3.org/2000/svg','circle'); c.setAttribute('class','fp'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', r); c.setAttribute('fill', FIRE_C[Math.floor(Math.random()*FIRE_C.length)]); c.setAttribute('opacity','.92'); c.style.setProperty('--dx', dx + 'px'); c.style.setProperty('--dy', dy + 'px'); if(life) c.style.animationDuration = life + 'ms'; c.addEventListener('animationend', () => c.remove()); fireG.appendChild(c) };
     const goalFire = () => { if(!fireG) return; const g = this.GOAL; for(let w=0; w<5; w++) setTimeout(() => {
@@ -2743,13 +2744,15 @@ const Kick = {
       c.setAttribute('class','fs'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 4 + Math.random()*8); c.setAttribute('fill', FIRE_C[Math.floor(Math.random()*FIRE_C.length)]);
       c.style.setProperty('--dx', Math.cos(a)*d + 'px'); c.style.setProperty('--dy', Math.sin(a)*d + 'px'); c.addEventListener('animationend', () => c.remove()); fireG.appendChild(c) }
       const k = $('kick'); k.classList.remove('flash'); void k.offsetWidth; k.classList.add('flash'); setTimeout(() => k.classList.remove('flash'), 600); goalFire() };
-    const step = now => { if(now < t0){ requestAnimationFrame(step); return } let t = Math.min(1, (now - t0)/dur); const e = type==='cannon' ? Math.pow(t, 0.85) : type==='panenka' ? 1 - Math.pow(1-t, 1.3) : 1 - Math.pow(1-t, 1.6);
+    const step = now => { if(now < t0){ requestAnimationFrame(step); return } let t = Math.min(1, (now - t0)/dur); const e = type==='cannon' ? Math.pow(t, 0.95) : type==='panenka' ? 1 - Math.pow(1-t, 1.3) : 1 - Math.pow(1-t, 1.6);
       // 무회전: 빠르게 솟구쳤다가(앞쪽 60%) 마지막에 뚝 떨어져요 — 높이 곡선의 꼭대기를 앞으로 당기고 내려오는 쪽을 가파르게
-      const lift = type==='cannon' ? arcH*Math.sin(Math.PI*Math.pow(t, 0.62)) : arcH*Math.sin(Math.PI*e);
+      const lift = arcH*Math.sin(Math.PI*e);   // 무회전은 arc가 아주 작아 거의 직선
       const x = sx + (lx - sx)*e + curve*bendOf(e) + wobOf(t);
       const y = sy + (ly - sy)*e - lift, sc = type==='panenka' ? 1 - 0.35*e : 1 - 0.45*e;
       ball.setAttribute('transform', `translate(${x},${y}) scale(${sc}) rotate(${e*spin})`);
       if(fire) flame(x, y, sc);
+      if(type==='cannon' && fireG && t > 0.03){ for(const [w, col] of [[9*sc, 'rgba(255,255,255,.35)'], [3.5*sc, 'rgba(255,255,255,.85)']]){ const l = document.createElementNS('http://www.w3.org/2000/svg','line'); l.setAttribute('class','fl'); l.setAttribute('x1', lpx); l.setAttribute('y1', lpy); l.setAttribute('x2', x); l.setAttribute('y2', y); l.setAttribute('stroke', col); l.setAttribute('stroke-width', Math.max(1.5, w)); l.setAttribute('stroke-linecap','round'); l.addEventListener('animationend', () => l.remove()); fireG.appendChild(l) } }
+      lpx = x; lpy = y;
       if(t < 1) requestAnimationFrame(step); else { $('ballStatic').setAttribute('opacity', 1); $('ballSpin').setAttribute('opacity', 0); if(fire) burst(x, y); ball.classList.remove('fire'); if(type==='cannon' && power >= 0.3){ const k = $('kick'); k.classList.remove('shake'); void k.offsetWidth; k.classList.add('shake'); setTimeout(() => k.classList.remove('shake'), 400) } done() } };
     requestAnimationFrame(step);
   },
