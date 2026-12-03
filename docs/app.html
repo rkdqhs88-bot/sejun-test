@@ -46,6 +46,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-
 main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:48px}
 body.mode-p main{padding-bottom:10px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));overflow:hidden;display:flex;flex-direction:column}
 body.mode-p main > section[hidden]{display:none}
+body.settings-open main{overflow-y:auto !important;display:block !important}
+body.settings-open #scene{position:relative;height:420px}
 button{font:inherit;color:inherit}
 h1,h2,h3{margin:0;text-wrap:balance}
 .wrap{max-width:none;margin:0}
@@ -1061,7 +1063,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.12.03 13:03';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.12.03 13:21';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -1168,13 +1170,13 @@ function loadSettingsUi(){
 }
 function modelHelp(){ $('sModelHelp').textContent = $('sProvider').value==='gemini' ? '기본 모델: gemini-3.5-flash-lite (빠름. 안 되면 자동으로 다른 3.5 flash 모델로 넘어가요. gemini-2.5는 새 키에서 안 되니 비워 두세요). 무료 등급은 하루 요청 수 제한이 있어요(시험 1회 = 보통 2~3번 요청). 키는 aistudio.google.com → Get API key 에서 만듭니다.' : '기본 모델: claude-opus-5-5 (console.anthropic.com에서 키 발급, 유료)' }
 $('sProvider').onchange = modelHelp;
-$('gearBtn').onclick = () => { if(window.__playLock) return; const s = $('settings'); s.hidden = !s.hidden; if(!s.hidden){ loadSettingsUi(); s.scrollIntoView({behavior:'smooth'}) } };
-$('sClose').onclick = () => { $('settings').hidden = true };
+$('gearBtn').onclick = () => { if(window.__playLock) return; const s = $('settings'); s.hidden = !s.hidden; document.body.classList.toggle('settings-open', !s.hidden); if(!s.hidden){ loadSettingsUi(); s.scrollIntoView({behavior:'smooth'}) } };
+$('sClose').onclick = () => { $('settings').hidden = true; document.body.classList.remove('settings-open') };
 $('sSave').onclick = () => {
   SET.name = $('sName').value.trim(); SET.reads = +$('sReads').value || 2; SET.rate = +$('sRate').value || 0.9; SET.spacing = $('sSpacing').checked; SET.mmPin = $('sMmPin').checked;
   SET.provider = $('sProvider').value; SET.key = $('sKey').value.trim(); SET.model = $('sModel').value.trim();
   SET.voiceMode = $('sVoiceMode').value; SET.voiceKo = $('sVoiceKo').value; SET.voiceEn = $('sVoiceEn').value; SET.voiceCaster = $('sVoiceCaster').value;
-  LS.set('settings', SET); $('settings').hidden = true; AI.detect(); updateBrand(); toast('저장했어요.');
+  LS.set('settings', SET); $('settings').hidden = true; document.body.classList.remove('settings-open'); AI.detect(); updateBrand(); toast('저장했어요.');
 };
 
 /* ---------- AI layer: claude.ai sample capability, or a direct API key (for the installed app) ---------- */
