@@ -380,6 +380,10 @@ body.playlock .toast{z-index:70}
 body.playlock #mmTop{display:block}
 #mmUnlock{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:61;font-size:19px;font-weight:800;padding:12px 22px;border-radius:999px;background:rgba(255,255,255,.94);color:#123;border:2px solid #7fb0d0;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 #mmUnlock[hidden]{display:none}
+.mmArrow{position:fixed;top:50%;transform:translateY(-50%);z-index:50;display:none;width:54px;height:92px;border-radius:16px;border:0;background:rgba(255,255,255,.32);color:#fff;font-size:30px;text-shadow:0 2px 6px rgba(0,0,0,.45);cursor:pointer}
+body.playlock .mmArrow:not([hidden]){display:block}
+#mmPrev{left:6px}
+#mmNext{right:6px}
 .plvl{display:flex;flex-direction:column;line-height:1.2;min-width:150px}
 .plvl b{font-family:var(--display);font-size:24px;color:var(--accent)}
 .plvl span{font-size:12px;color:var(--muted)}
@@ -636,6 +640,7 @@ body.playlock #mmTop{display:block}
       <label class="f">읽기 속도
         <select id="sRate"><option value="0.8">느리게</option><option value="0.9">조금 느리게</option><option value="1">보통</option></select></label>
       <label class="c"><input type="checkbox" id="sSpacing"> 받아쓰기에서 띄어쓰기 채점 (문장부호는 항상 채점)</label>
+      <label class="c"><input type="checkbox" id="sMmPin"> 🌊 물멍 모드에서 앱 고정 사용 (홈·최근앱 버튼까지 막아요. 대신 태블릿 하단 바가 보일 수 있어요)</label>
     </div>
     <div class="row" style="margin-top:10px">
       <label class="f">목소리
@@ -728,7 +733,7 @@ body.playlock #mmTop{display:block}
       <button class="btn" id="pLockBtn" title="물멍 모드 (바다만 전체화면, 풀 때 비밀번호)">🌊 물멍 모드</button>
       <button class="btn primary big" id="pGacha">🎁 아이템 뽑기</button>
     </div>
-    <div id="mmTop"></div><button id="mmUnlock" hidden>🔓 잠금 해제</button>
+    <div id="mmTop"></div><button id="mmUnlock" hidden>🔓 잠금 해제</button><button id="mmPrev" class="mmArrow" hidden title="이전 레벨">◀</button><button id="mmNext" class="mmArrow" hidden title="다음 레벨">▶</button>
     <div class="scene lv1" id="scene">
       <div class="scenebg" id="sceneBg"></div>
       <div class="rays"><i></i><i></i><i></i><i></i></div>
@@ -1056,7 +1061,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.12.03 12:55';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.12.03 13:03';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -1158,7 +1163,7 @@ $('sVoiceTest').onclick = async () => { const keep = {m:SET.voiceMode, k:SET.voi
 function loadSettingsUi(){
   $('sVoiceMode').value = SET.voiceMode; fillVoices().catch(()=>{});
   $('sKey').placeholder = BUILTIN.key ? '앱에 내장된 키를 쓰는 중 (바꾸려면 입력)' : 'sk-ant-… 또는 AIza…';
-  $('sName').value = SET.name; $('sReads').value = String(SET.reads); $('sRate').value = String(SET.rate); $('sSpacing').checked = !!SET.spacing;
+  $('sName').value = SET.name; $('sReads').value = String(SET.reads); $('sRate').value = String(SET.rate); $('sSpacing').checked = !!SET.spacing; $('sMmPin').checked = !!SET.mmPin;
   $('sProvider').value = SET.provider; $('sKey').value = SET.key; $('sModel').value = SET.model; modelHelp();
 }
 function modelHelp(){ $('sModelHelp').textContent = $('sProvider').value==='gemini' ? '기본 모델: gemini-3.5-flash-lite (빠름. 안 되면 자동으로 다른 3.5 flash 모델로 넘어가요. gemini-2.5는 새 키에서 안 되니 비워 두세요). 무료 등급은 하루 요청 수 제한이 있어요(시험 1회 = 보통 2~3번 요청). 키는 aistudio.google.com → Get API key 에서 만듭니다.' : '기본 모델: claude-opus-5-5 (console.anthropic.com에서 키 발급, 유료)' }
@@ -1166,7 +1171,7 @@ $('sProvider').onchange = modelHelp;
 $('gearBtn').onclick = () => { if(window.__playLock) return; const s = $('settings'); s.hidden = !s.hidden; if(!s.hidden){ loadSettingsUi(); s.scrollIntoView({behavior:'smooth'}) } };
 $('sClose').onclick = () => { $('settings').hidden = true };
 $('sSave').onclick = () => {
-  SET.name = $('sName').value.trim(); SET.reads = +$('sReads').value || 2; SET.rate = +$('sRate').value || 0.9; SET.spacing = $('sSpacing').checked;
+  SET.name = $('sName').value.trim(); SET.reads = +$('sReads').value || 2; SET.rate = +$('sRate').value || 0.9; SET.spacing = $('sSpacing').checked; SET.mmPin = $('sMmPin').checked;
   SET.provider = $('sProvider').value; SET.key = $('sKey').value.trim(); SET.model = $('sModel').value.trim();
   SET.voiceMode = $('sVoiceMode').value; SET.voiceKo = $('sVoiceKo').value; SET.voiceEn = $('sVoiceEn').value; SET.voiceCaster = $('sVoiceCaster').value;
   LS.set('settings', SET); $('settings').hidden = true; AI.detect(); updateBrand(); toast('저장했어요.');
@@ -3270,6 +3275,7 @@ const Play = {
     $('pCount').textContent = next ? (n > UNLOCK_AT ? `아이템 ${n}개 · 다음 레벨(${next.name}) 열림! ▶` : `아이템 ${n}개 · ${UNLOCK_AT+1}개가 되면 다음 레벨이 열려요 (${UNLOCK_AT+1-n}개 남음)`) : `아이템 ${n}개 · 가장 깊은 곳이에요!`;
     $('pPrev').disabled = lv<=1; $('pNext').disabled = !next || !this.unlocked(lv+1);   // 잠긴 레벨로는 못 넘어가요
     $('pNext').textContent = next ? (this.unlocked(lv+1) ? '▶' : '🔒') : '▶';
+    $('mmPrev').hidden = lv<=1; $('mmNext').hidden = !(next && this.unlocked(lv+1));
     const locked = !this.unlocked(lv); $('pLock').hidden = !locked;
     if(locked) $('pLock').textContent = `🔒 ${pool.name}\n${POOLS[lv-1].name}에 아이템이 ${UNLOCK_AT+1}개 모이면 열려요!`;
     $('pGacha').disabled = locked;
@@ -3598,11 +3604,11 @@ ${nameCall(SET.name)}, 시험 한 번 보고 올까?`, `🪙 코인이 없어요
   go(d){ const lv = this.data.lv + d; if(!POOLS[lv] || !this.unlocked(lv)) return; this.data.lv = lv; this.save(); this.render(); },
 };
 // 잠금 모드: 바다 화면(먹이·생물·주인공 터치)만 되고 나머지는 전부 먹통. 안드로이드 앱이면 화면 고정으로 홈·뒤로가기·최근앱도 막아요.
-const ShellLock = { get P(){ return window.Capacitor?.Plugins?.ShellLock }, on(){ try{ this.P?.lock?.() }catch{} }, off(){ try{ this.P?.unlock?.() }catch{} } };
+const ShellLock = { get P(){ return window.Capacitor?.Plugins?.ShellLock }, on(){ try{ this.P?.lock?.({ pin: !!SET.mmPin }) }catch{} }, off(){ try{ this.P?.unlock?.() }catch{} } };
 Play.locked = false;
 Play.setLock = function(on){
   this.locked = !!on; window.__playLock = this.locked; document.body.classList.toggle('playlock', this.locked); LS.set('playLock', this.locked);
-  if(this.locked){ ShellLock.on(); try{ const r = document.documentElement.requestFullscreen?.({ navigationUI:'hide' }); r && r.catch(() => {}) }catch{} }
+  if(this.locked){ ShellLock.on(); if(!window.Capacitor){ try{ const r = document.documentElement.requestFullscreen?.({ navigationUI:'hide' }); r && r.catch(() => {}) }catch{} } }
   else { ShellLock.off(); try{ if(document.fullscreenElement){ const r = document.exitFullscreen(); r && r.catch(() => {}) } }catch{} $('mmUnlock').hidden = true }
 };
 let mmTimer = null;
@@ -3619,10 +3625,11 @@ $('pLockBtn').onclick = () => {
 $('pGacha').onclick = () => Play.pull();
 $('rvOk').onclick = () => Play.place();
 $('pPrev').onclick = () => Play.go(-1); $('pNext').onclick = () => Play.go(1);
+$('mmPrev').onclick = () => Play.go(-1); $('mmNext').onclick = () => Play.go(1);
 (() => { let sx = null, sy = null, t0 = 0; const sc = $('scene');
   sc.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; t0 = Date.now() });
   sc.addEventListener('pointerup', e => { if(sx==null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
-    if(!Play.locked && Math.abs(dx) > 90 && Math.abs(dy) < 60){ Play.go(dx < 0 ? 1 : -1); return }
+    if(Math.abs(dx) > 90 && Math.abs(dy) < 60){ Play.go(dx < 0 ? 1 : -1); return }
     if(Math.hypot(dx,dy) < 10 && Date.now()-t0 < 500){
       const r = sc.getBoundingClientRect(); const xp = (e.clientX-r.left)/r.width*100, yp = (e.clientY-r.top)/r.height*100;
       const hit = e.target && e.target.closest ? e.target.closest('.sp:not(.deco)') : null;
