@@ -1063,7 +1063,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.12.03 18:09';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.12.03 18:10';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -3451,6 +3451,7 @@ ${nameCall(SET.name)}, 시험 한 번 보고 올까?`, `🪙 코인이 없어요
     const have = n => this.data.items[lv].some(r => POOLS[lv].items[r.id]?.n === n);
     const ok = it => (!it.needs || have(it.needs)) && !(it.unique && have(it.n));   // 예: 청개구리는 연잎이 있어야 나와요 / 신들은 한 번만
     let cands = pool.items.map((it,i)=>({it,i})).filter(o => o.it.r===rar && ok(o.it)); if(!cands.length) cands = pool.items.map((it,i)=>({it,i})).filter(o => ok(o.it));
+    if(rar === 'e'){ const fresh = cands.filter(o => !have(o.it.n)); if(fresh.length) cands = fresh }   // 전설은 아직 안 나온 종류부터! (다 모은 뒤에야 중복)
     const {it, i} = pick(cands); const m = it.m;
     const yBand = bandFor(lv, it);
     const rec = { id:i, x: 8+Math.random()*84, y: yBand[0] + Math.random()*(yBand[1]-yBand[0]), dir: Math.random()<.5?-1:1, speed: 0.5+Math.random()*0.9, t: Date.now() };
