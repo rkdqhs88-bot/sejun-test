@@ -637,8 +637,8 @@ body.playlock .mmArrow:not([hidden]){display:block}
     <button class="tb" id="tPen" aria-pressed="true" title="펜"><span class="ic">✒️</span>펜</button>
     <button class="tb" id="tEraser" aria-pressed="false" title="지우개"><span class="ic">🧽</span>지우개</button>
     <div class="sizes" role="group" aria-label="펜 굵기">
-      <button data-w="2.4" aria-pressed="false" title="가늘게"><i style="width:5px;height:5px"></i></button>
-      <button data-w="3.4" aria-pressed="true" title="보통"><i style="width:8px;height:8px"></i></button>
+      <button data-w="2.4" aria-pressed="true" title="가늘게"><i style="width:5px;height:5px"></i></button>
+      <button data-w="3.4" aria-pressed="false" title="보통"><i style="width:8px;height:8px"></i></button>
       <button data-w="5" aria-pressed="false" title="굵게"><i style="width:12px;height:12px"></i></button>
     </div>
     <button class="tb" id="tUndo" title="되돌리기"><span class="ic">↩️</span>되돌리기</button>
@@ -859,7 +859,7 @@ body.playlock .mmArrow:not([hidden]){display:block}
         <div class="whead"><span></span><span>영어</span><span>뜻</span><span class="ex">예문 (선택)</span><span></span></div>
         <div class="wrows" id="wordRows"></div>
         <div class="row" style="margin-top:10px">
-          <button class="btn" id="wordAdd">＋ 단어 추가</button>
+          <button class="btn" id="wordAdd">＋ 단어 추가</button><button class="btn" id="wordClear" title="단어 목록과 사진을 모두 비워요">🧹 목록 비우기</button>
           <button class="btn" id="wordTextToggle">📝 텍스트로 한꺼번에 고치기</button>
           <button class="btn primary" id="wordConfirm" disabled>✅ 단어 목록 확정</button>
           <span class="okmark" id="wordOk" hidden>✔ 확정됨 — 이제 문제를 만들 수 있어요</span>
@@ -1080,7 +1080,7 @@ const LS = {
 };
 // APK 빌드 때 여기에 키를 넣습니다. 비어 있으면 ⚙️ 설정에 입력한 키를 씁니다.
 const BUILTIN = { provider:'gemini', key:'', model:'' };
-const APP_BUILD = '2026.12.03 18:35';   // 공개본을 만들 때 날짜·시간이 들어갑니다
+const APP_BUILD = '2026.12.09 20:59';   // 공개본을 만들 때 날짜·시간이 들어갑니다
 // 무료 등급에서는 가벼운 flash-lite가 훨씬 빨리 답해서(측정: 9초 vs 60초 넘게 대기) 모든 작업에 lite를 먼저 씁니다.
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest'];   // 2.5는 새 키에서 안 되므로 뺐어요
 const GEMINI_QUICK  = GEMINI_MODELS;
@@ -1091,7 +1091,7 @@ function cred(){ return SET.key ? {provider:SET.provider, key:SET.key, model:SET
 
 const S = {
   mode:'v', view:'v-prep',
-  tool:'pen', penWidth:3.4, penOnly:false, penSeen:false, lastKey:null, ctl:null,
+  tool:'pen', penWidth:2.4, penOnly:false, penSeen:false, lastKey:null, ctl:null,
   v: { wordPhotos:[], samplePhotos:[], test: LS.get('test', null), strokes: LS.get('strokes', {}), grades: LS.get('grades', null), practiced: LS.get('practicedV', {}) },
   d: { photos:[], items:[], order: null, pos:0, phase:'idle', strokes:{}, grades:null, practiced:{} , ...LS.get('dict', {}) },
   s: { photos:[], lines:[], confirmed:false, savedAt:0, phase:'idle', result:null, liveText:'', ...LS.get('script', {}) },
@@ -1459,10 +1459,11 @@ function cropPhoto(list, i, render){
   img.onerror = () => { URL.revokeObjectURL(url); toast('이 사진은 열 수 없어요.') };
   img.src = url;
 }
-function bindPhotos(list, camBtn, pickBtn, camIn, pickIn, thumbsEl, onReplace){
+function bindPhotos(list, camBtn, pickBtn, camIn, pickIn, thumbsEl, onReplace, append){
   const add = files => { const fresh = [...files].filter(f => f.type.startsWith('image/')); if(!fresh.length) return;
-    list.length = 0; for(const f of fresh) list.push(f);   // 새로 찍으면 전에 올린 사진은 지워지고 새 사진만 남아요
-    if(onReplace) onReplace(); render(); refreshButtons() };
+    if(!append) list.length = 0;   // 단어 사진(append)은 쌓이고, 나머지는 새로 찍으면 새 사진만 남아요
+    for(const f of fresh) list.push(f);
+    if(onReplace) onReplace(fresh.length); render(); refreshButtons() };
   const render = () => {
     thumbsEl.innerHTML='';
     list.forEach((f,i) => {
@@ -1479,7 +1480,7 @@ function bindPhotos(list, camBtn, pickBtn, camIn, pickIn, thumbsEl, onReplace){
   $(pickIn).onchange = e => { add(e.target.files); e.target.value='' };
   return render;
 }
-bindPhotos(S.v.wordPhotos, 'wordCam','wordPick','wordCamIn','wordPickIn', $('wordThumbs'), () => { $('wordList').value = ''; S.v.wordsOk = false; LS.set('wordsOk', false); updateCount(); renderWordRows(); status($('wordStatus'), '새 사진이에요. ✨ 사진에서 단어 읽기를 눌러 주세요.') });
+const renderWordThumbs = bindPhotos(S.v.wordPhotos, 'wordCam','wordPick','wordCamIn','wordPickIn', $('wordThumbs'), n => { const had = parseWords(wordsText()).length; status($('wordStatus'), had ? `사진 ${n}장을 더 넣었어요. ✨ 사진에서 단어 읽기를 누르면 지금 목록(${had}개) 뒤에 새 단어가 추가돼요.` : '새 사진이에요. ✨ 사진에서 단어 읽기를 눌러 주세요.') }, true);
 const renderSampThumbs = bindPhotos(S.v.samplePhotos, 'sampCam','sampPick','sampCamIn','sampPickIn', $('sampThumbs'));
 
 /* saved test style: the last sample photos, kept as small JPEGs until new ones are used */
@@ -1569,7 +1570,8 @@ function hasInk(key){ return (strokesStore(key)[key]||[]).some(s => s.tool==='pe
 /* toolbar */
 function setTool(t){ S.tool = t; $('tPen').setAttribute('aria-pressed', t==='pen'); $('tEraser').setAttribute('aria-pressed', t==='eraser') }
 $('tPen').onclick = () => setTool('pen'); $('tEraser').onclick = () => setTool('eraser');
-document.querySelectorAll('.sizes button').forEach(b => b.onclick = () => { S.penWidth = parseFloat(b.dataset.w); document.querySelectorAll('.sizes button').forEach(x=>x.setAttribute('aria-pressed', x===b)); setTool('pen') });
+document.querySelectorAll('.sizes button').forEach(b => b.onclick = () => { S.penWidth = parseFloat(b.dataset.w); LS.set('penW', S.penWidth); document.querySelectorAll('.sizes button').forEach(x=>x.setAttribute('aria-pressed', x===b)); setTool('pen') });
+{ const pw = parseFloat(LS.get('penW', 2.4)); if([2.4,3.4,5].includes(pw)){ S.penWidth = pw; document.querySelectorAll('.sizes button').forEach(x=>x.setAttribute('aria-pressed', parseFloat(x.dataset.w)===pw)) } }   // 기본은 가장 얇게, 고른 굵기는 기억
 $('tUndo').onclick = () => { const k = S.lastKey; if(!k) return; const st = strokesStore(k); if(!(st[k]||[]).length) return; st[k].pop(); redraw(k); saveStrokes(k) };
 function setPenOnly(on, auto){ S.penOnly = on; $('tPenOnly').setAttribute('aria-pressed', on); if(on && auto) toast('펜이 인식됐어요. 이제 손가락은 스크롤만 하고, 펜으로만 씁니다.', 3000) }
 $('tPenOnly').onclick = () => setPenOnly(!S.penOnly);
@@ -1638,6 +1640,7 @@ $('wordAdd').onclick = () => { const host = $('wordRows'); const r = document.cr
   r.querySelectorAll('input').forEach(inp => inp.addEventListener('input', syncFromRows)); r.querySelector('.del').onclick = () => { r.remove(); syncFromRows(); renderWordRows() };
   host.appendChild(r); r.querySelector('.en').focus(); };
 $('wordTextToggle').onclick = () => { const w = $('wordTextWrap'); w.hidden = !w.hidden; $('wordTextToggle').textContent = w.hidden ? '📝 텍스트로 한꺼번에 고치기' : '🔼 텍스트 편집 닫기'; if(w.hidden) renderWordRows() };
+$('wordClear').onclick = () => { if(!confirm('단어 목록과 단어 사진을 모두 지울까요?')) return; $('wordList').value = ''; S.v.wordPhotos.length = 0; S.v.wordsOk = false; LS.set('wordsOk', false); updateCount(); renderWordRows(); renderWordThumbs(); refreshButtons(); status($('wordStatus'), '비웠어요. 사진을 새로 찍어 주세요.') };
 $('wordConfirm').onclick = () => { if(!parseWords(wordsText()).length){ toast('단어가 없어요.'); return } S.v.wordsOk = true; LS.set('wordsOk', true); refreshButtons(); toast('단어 목록을 확정했어요. 이제 문제를 만들 수 있어요!', 2500); $('makeTest').scrollIntoView({behavior:'smooth', block:'center'}) };
 S.v.wordsOk = !!LS.get('wordsOk', false);
 renderWordRows();
@@ -1664,21 +1667,29 @@ function refreshButtons(){
 }
 
 async function readWordsFromPhotos(){
-  status($('wordStatus'), '선생님이 사진을 읽고 있어요… (10~40초)', true);
+  // 아직 안 읽은 사진만 읽어요(여러 장을 차례로 찍어도 앞 사진의 단어가 남아요). 전부 읽은 상태에서 또 누르면 모든 사진을 다시 읽어 목록을 새로 만들어요.
+  const unread = S.v.wordPhotos.filter(f => !f._read); const photos = unread.length ? unread : S.v.wordPhotos.slice(); const appendMode = unread.length > 0 && parseWords(wordsText()).length > 0;
+  status($('wordStatus'), `선생님이 사진 ${photos.length}장을 읽고 있어요… (10~40초)`, true);
   const data = await AI.json(
 `이 사진들은 학생이 외워야 하는 영어 단어 목록(단어장, 프린트, 교재 등)입니다.
 사진에 있는 영어 단어·숙어를 빠짐없이, 사진에 적힌 순서대로 읽어 주세요. 뜻이 함께 적혀 있으면 그 뜻을 그대로 쓰고, 뜻이 없으면 초등학생 수준에 맞는 짧은 한국어 뜻을 직접 써 주세요.
 단어 옆에 영어 예문이 함께 적혀 있으면 example에 그 문장을 그대로 옮기고, 없으면 example은 "" 로 둡니다(예문을 지어내지 마세요).
 문제 번호, 체크 표시, 날짜 같은 단어와 무관한 글자는 무시합니다.
-반드시 JSON 배열만 출력하세요. 예: [{"word":"apple","meaning":"사과","example":"I like apples."},{"word":"take care of","meaning":"~을 돌보다","example":""}]`, S.v.wordPhotos, {tier:'quick'});
+반드시 JSON 배열만 출력하세요. 예: [{"word":"apple","meaning":"사과","example":"I like apples."},{"word":"take care of","meaning":"~을 돌보다","example":""}]`, photos, {tier:'quick'});
   const arr = Array.isArray(data) ? data : (data?.words || []);
   const lines = arr.filter(w => w && w.word).map(w => `${String(w.word).trim()} = ${String(w.meaning||'').trim()}${w.example && String(w.example).trim() ? ' | ' + String(w.example).trim() : ''}`);
   if(!lines.length) throw {code:'empty_completion'};
-  const cur = wordsText().trim();
-  $('wordList').value = lines.join('\n');   // 새로 읽은 것만 남겨요
+  let added = lines.length;
+  if(appendMode){   // 앞 사진에서 읽은 단어는 그대로 두고, 새 단어만 뒤에 붙여요(같은 단어는 한 번만)
+    const have = new Set(parseWords(wordsText()).map(w => w.word.toLowerCase()));
+    const fresh = lines.filter(l => !have.has(l.split('=')[0].trim().toLowerCase())); added = fresh.length;
+    $('wordList').value = (wordsText().trim() + '\n' + fresh.join('\n')).trim();
+  } else $('wordList').value = lines.join('\n');
+  for(const f of photos) f._read = true;
   S.v.wordsOk = false; LS.set('wordsOk', false); updateCount(); renderWordRows();
-  status($('wordStatus'), `단어 ${lines.length}개를 읽었어요. 칸을 눌러 고친 뒤 ✅ 단어 목록 확정을 눌러 주세요.`);
-  return lines.length;
+  const total = parseWords(wordsText()).length;
+  status($('wordStatus'), appendMode ? `새 단어 ${added}개를 추가했어요 (모두 ${total}개). 칸을 눌러 고친 뒤 ✅ 단어 목록 확정을 눌러 주세요.` : `단어 ${lines.length}개를 읽었어요. 칸을 눌러 고친 뒤 ✅ 단어 목록 확정을 눌러 주세요.`);
+  return added;
 }
 $('readWords').onclick = async () => {
   $('readWords').disabled = true;
@@ -1713,7 +1724,7 @@ ${styleText}
 
 규칙:
 - 아래 목록의 단어를 ${list.length}개 모두, 각각 정확히 한 번씩 출제합니다(총 ${list.length}문항). 목록에 없는 단어를 출제하지 않습니다. 문항 순서는 아래 목록 순서를 따릅니다.
-${(type==='blank' || type==='bank') ? '' : (blankPct <= 0 ? '- 빈칸 채우기(문장 완성·보기 고르기) 문항은 만들지 않습니다. 영어→뜻 쓰기와 뜻→영어 쓰기만 냅니다.' : `- 빈칸 채우기(문장 완성·보기 고르기) 문항은 전체의 약 ${blankPct}%(최대 ${Math.max(1, Math.ceil(list.length*blankPct/100))}문항)까지만 만들고, 나머지는 영어→뜻 쓰기와 뜻→영어 쓰기로 냅니다. 예시 시험지에 빈칸 문항이 더 많더라도 이 비율을 지킵니다.`)}
+${(type==='blank' || type==='bank') ? '' : (blankPct <= 0 ? '- 빈칸 채우기(문장 완성·보기 고르기) 문항은 만들지 않습니다. 영어→뜻 쓰기와 뜻→영어 쓰기만 냅니다.' : `- 빈칸 채우기(문장 완성·보기 고르기) 문항은 전체의 약 ${blankPct}%(최대 ${Math.max(1, Math.ceil(list.length*blankPct/100))}문항)까지만 만들고, 나머지는 영어→뜻 쓰기와 뜻→영어 쓰기로 냅니다. 예시 시험지에 빈칸 문항이 더 많더라도 이 비율을 지킵니다. 빈칸 비율과 상관없이 총 문항 수는 반드시 ${list.length}개입니다.`)}
 - 각 문항의 answer는 학생이 써야 할 정답 한 개입니다. accept에는 정답으로 인정할 다른 표현(동의어, 다른 한국어 표현, 띄어쓰기 차이 등)을 넣습니다.
 - answer_lang은 학생이 써야 하는 언어입니다: 한국어 뜻을 쓰면 "ko", 영어를 쓰면 "en".
 - 보기(선택지)가 필요한 유형이면 보기는 각 문항 안에 적지 않습니다. 대신 섹션의 choices 배열에 한 번만 넣습니다(그 섹션 문항들의 정답을 모두 모아 순서를 섞은 것). 문항의 prompt에는 빈칸이 있는 문장이나 뜻만 적고 보기를 반복하지 않습니다. answer에는 번호나 기호 대신 정답 단어 자체를 적습니다.
@@ -1745,7 +1756,31 @@ ${list.map((w,i)=>`${i+1}. ${w.word}${w.meaning?' = '+w.meaning:''}${w.example?'
     if(qs.length) clean.push({instruction: String(s.instruction||''), choices, questions: qs});
   }
   if(!n) throw {code:'empty_completion'};
-  return { title: String(data.title||label||'영단어 시험'), sections: clean, made: Date.now() };
+  // --- 보정: 단어마다 정확히 한 문항. 빈칸 문항이 비율보다 많으면 보통 문항으로 바꾸고, 빠진 단어는 앱이 직접 문항을 만들어 채워요 ---
+  const isBlankQ = q => /_{3,}/.test(q.prompt);
+  const maxBlank = (type==='blank' || type==='bank') ? Infinity : (blankPct <= 0 ? 0 : Math.max(1, Math.ceil(list.length*blankPct/100)));
+  const seen = new Set(); const extraKo = [], extraEn = []; let flip = 0;
+  const plainQ = (w, kind) => kind==='ko' ? { n:0, word:w.word, meaning:w.meaning||'', prompt:w.word, answer:w.meaning||'', accept:[], answer_lang:'ko', hint:'', phonics:[] }
+                                         : { n:0, word:w.word, meaning:w.meaning||'', prompt:w.meaning||'', answer:w.word, accept:[], answer_lang:'en', hint:'', phonics:[] };
+  let blanks = 0;
+  for(const s of clean){
+    s.questions = s.questions.filter(q => { const k = q.word.toLowerCase(); if(seen.has(k)) return false; seen.add(k); return true });   // 같은 단어 두 번 → 한 번만
+    s.questions = s.questions.filter(q => {
+      if(!isBlankQ(q)) return true;
+      blanks++; if(blanks <= maxBlank) return true;
+      const w = list.find(x => x.word.toLowerCase()===q.word.toLowerCase()) || { word:q.word, meaning:q.meaning };
+      if(!w.meaning) return true;   // 뜻을 모르면 바꿀 수 없으니 그대로
+      (flip++ % 2 ? extraEn : extraKo).push(plainQ(w, flip % 2 ? 'ko' : 'en'));
+      if(s.choices) s.choices = s.choices.filter(c => c.toLowerCase() !== q.word.toLowerCase());
+      return false;
+    });
+  }
+  for(const w of list){ if(seen.has(w.word.toLowerCase())) continue; seen.add(w.word.toLowerCase());   // AI가 빠뜨린 단어는 앱이 직접 출제
+    if(w.meaning){ (flip++ % 2 ? extraEn : extraKo).push(plainQ(w, flip % 2 ? 'ko' : 'en')) } else extraKo.push(plainQ(w, 'ko')) }
+  if(extraKo.length) clean.push({ instruction:'다음 영어 단어의 뜻을 쓰세요.', choices:[], questions: extraKo });
+  if(extraEn.length) clean.push({ instruction:'다음 뜻에 맞는 영어 단어를 쓰세요.', choices:[], questions: extraEn });
+  const sections = clean.filter(s => s.questions.length); let k = 0; for(const s of sections) for(const q of s.questions) q.n = ++k;
+  return { title: String(data.title||label||'영단어 시험'), sections, made: Date.now() };
 }
 async function runMake(words, label){
   $('makeTest').disabled = true; $('retryWrong').disabled = true;
